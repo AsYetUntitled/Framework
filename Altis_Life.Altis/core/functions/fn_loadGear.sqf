@@ -9,6 +9,8 @@
 private _itemArray = life_gear;
 waitUntil {!(isNull (findDisplay 46))};
 
+if (isSwitchingWeapon player) exitWith {}; //If a player switches weapons during setUnitLoadout's function, he will lose everything.
+
 [] call life_fnc_stripDownPlayer;
 
 if (_itemArray isEqualTo []) exitWith {[] call life_fnc_startLoadout;};
