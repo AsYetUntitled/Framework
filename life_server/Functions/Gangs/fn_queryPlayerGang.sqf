@@ -7,9 +7,9 @@
 */
 private ["_query","_queryResult"];
 
-_query = format ["SELECT id, owner, name, maxmembers, bank, members FROM gangs WHERE active='1' AND members LIKE '%2%1%2'",_this,"%"];
+_query = "SELECT id, owner, name, maxmembers, bank, members FROM gangs WHERE active=1 AND members LIKE ?";
 
-_queryResult = [_query,2] call DB_fnc_asyncCall;
+_queryResult = [_query,2,false,["%" + _this + "%"]] call DB_fnc_asyncCall;
 
 if !(count _queryResult isEqualTo 0) then {
     _tmp = [_queryResult select 5] call DB_fnc_mresToArray;

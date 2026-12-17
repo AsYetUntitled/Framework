@@ -17,6 +17,7 @@ if (isNull _group) exitWith {}; //FAIL
 _groupID = _group getVariable ["gang_id",-1];
 if (_groupID isEqualTo -1) exitWith {};
 
+private _queryParams = [];
 switch (_mode) do {
     case 0: {
         _bank = [(_group getVariable ["gang_bank",0])] call DB_fnc_numberSafe;
@@ -25,7 +26,8 @@ switch (_mode) do {
         _owner = _group getVariable ["gang_owner",""];
         if (_owner isEqualTo "") exitWith {};
 
-        _query = format ["UPDATE gangs SET bank='%1', maxmembers='%2', owner='%3' WHERE id='%4'",_bank,_maxMembers,_owner,_groupID];
+        _query = "UPDATE gangs SET bank=?, maxmembers=?, owner=? WHERE id=?";
+        _queryParams = [_bank,_maxMembers,_owner,_groupID];
     };
 
     case 1: {
@@ -61,18 +63,21 @@ switch (_mode) do {
                 diag_log (format [localize "STR_DL_ML_withdrewGang",name _unit,(getPlayerUID _unit),_value,[_funds] call life_fnc_numberText,[0] call life_fnc_numberText,[_cash] call life_fnc_numberText]);
             };
         };
-        _query = format ["UPDATE gangs SET bank='%1' WHERE id='%2'",([_funds] call DB_fnc_numberSafe),_groupID];
+        _query = "UPDATE gangs SET bank=? WHERE id=?";
+        _queryParams = [([_funds] call DB_fnc_numberSafe),_groupID];
         [getPlayerUID _unit,side _unit,_cash,0] call DB_fnc_updatePartial;
     };
 
     case 2: {
-        _query = format ["UPDATE gangs SET maxmembers='%1' WHERE id='%2'",(_group getVariable ["gang_maxMembers",8]),_groupID];
+        _query = "UPDATE gangs SET maxmembers=? WHERE id=?";
+        _queryParams = [(_group getVariable ["gang_maxMembers",8]),_groupID];
     };
 
     case 3: {
         _owner = _group getVariable ["gang_owner",""];
         if (_owner isEqualTo "") exitWith {};
-        _query = format ["UPDATE gangs SET owner='%1' WHERE id='%2'",_owner,_groupID];
+        _query = "UPDATE gangs SET owner=? WHERE id=?";
+        _queryParams = [_owner,_groupID];
     };
 
     case 4: {
@@ -86,10 +91,11 @@ switch (_mode) do {
             _membersFinal = _group getVariable "gang_members";
         };
         _membersFinal = [_membersFinal] call DB_fnc_mresArray;
-        _query = format ["UPDATE gangs SET members='%1' WHERE id='%2'",_membersFinal,_groupID];
+        _query = "UPDATE gangs SET members=? WHERE id=?";
+        _queryParams = [_membersFinal,_groupID];
     };
 };
 
 if (!isNil "_query") then {
-    [_query,1] call DB_fnc_asyncCall;
+    [_query,1,false,_queryParams] call DB_fnc_asyncCall;
 };

@@ -3,19 +3,11 @@
     Author: Bryan "Tonic" Boardwine
 
     Description:
-    Makes the string safe to be passed to MySQL (strips various stuff).
+    Sanitizes a string by stripping characters unsafe for legacy unparameterized SQL.
 */
-private ["_string","_filter"];
-_string = [_this,0,"",[""]] call BIS_fnc_param;
-_filter = "'/\`:|;,{}-""<>";
+private _string = param [0, "", [""]];
+private _filter = toArray "'/\`:|;,{}-""<>";
 
-_string = toArray _string; //Blow it up to an array
-_filter = toArray _filter; //Blow it up to an array
-
-{
-    if (_x in _filter) then {
-        _string deleteAt _forEachIndex;
-    };
-} forEach _string;
+_string = (toArray _string) select {!(_x in _filter)};
 
 toString _string;

@@ -11,20 +11,21 @@ _house = [_this,0,objNull,[objNull]] call BIS_fnc_param;
 if (isNull _house) exitWith {systemChat ":SERVER:sellHouse: House is null";};
 
 _houseID = _house getVariable ["house_id",-1];
+private _queryParams = [];
 if (_houseID isEqualTo -1) then {
-    _housePos = getPosATL _house;
+    _housePos = str (getPosATL _house);
     _ownerID = (_house getVariable "house_owner") select 0;
-    _query = format ["UPDATE houses SET owned='0', pos='[]' WHERE pid='%1' AND pos='%2' AND owned='1'",_ownerID,_housePos];
-    //systemChat format [":SERVER:sellHouse: house_id does not exist, query: %1",_query];
+    _query = "UPDATE houses SET owned=0, pos='[]' WHERE pid=? AND pos=? AND owned=1";
+    _queryParams = [_ownerID,_housePos];
 } else {
-    //systemChat format [":SERVER:sellHouse: house_id is %1",_houseID];
-    _query = format ["UPDATE houses SET owned='0', pos='[]' WHERE id='%1'",_houseID];
+    _query = "UPDATE houses SET owned=0, pos='[]' WHERE id=?";
+    _queryParams = [_houseID];
 };
 
 _house setVariable ["house_id",nil,true];
 _house setVariable ["house_owner",nil,true];
 _house setVariable ["garageBought",false,true];
 
-[_query,1] call DB_fnc_asyncCall;
+[_query,1,false,_queryParams] call DB_fnc_asyncCall;
 _house setVariable ["house_sold",nil,true];
 ["CALL deleteOldHouses",1] call DB_fnc_asyncCall;

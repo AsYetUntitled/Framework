@@ -45,8 +45,8 @@ if (_impound) exitWith {
             deleteVehicle _vehicle;
         };
     } else {    // no free repairs!
-        _query = format ["UPDATE vehicles SET active='0', fuel='%3', damage='%4' WHERE pid='%1' AND plate='%2'",_uid , _plate, _fuel, _damage];
-        _thread = [_query,1] call DB_fnc_asyncCall;
+        _query = "UPDATE vehicles SET active=0, fuel=?, damage=? WHERE pid=? AND plate=?";
+        _thread = [_query,1,false,[_fuel,_damage,_uid,_plate]] call DB_fnc_asyncCall;
 
         if (!isNil "_vehicle" && {!isNull _vehicle}) then {
             deleteVehicle _vehicle;
@@ -79,8 +79,8 @@ if (LIFE_SETTINGS(getNumber,"save_vehicle_virtualItems") isEqualTo 1) then {
     if (LIFE_SETTINGS(getNumber,"save_vehicle_illegal") isEqualTo 1) then {
         private ["_isIllegal", "_blacklist"];
         _blacklist = false;
-        _profileQuery = format ["SELECT name FROM players WHERE pid='%1'", _uid];
-        _profileName = [_profileQuery, 2] call DB_fnc_asyncCall;
+        _profileQuery = "SELECT name FROM players WHERE pid=?";
+        _profileName = [_profileQuery, 2, false, [_uid]] call DB_fnc_asyncCall;
         _profileName = _profileName select 0;
 
         {
@@ -102,8 +102,8 @@ if (LIFE_SETTINGS(getNumber,"save_vehicle_virtualItems") isEqualTo 1) then {
 
         if (_blacklist) then {
             [_uid, _profileName, "481"] remoteExecCall["life_fnc_wantedAdd", RSERV];
-            _query = format ["UPDATE vehicles SET blacklist='1' WHERE pid='%1' AND plate='%2'", _uid, _plate];
-            _thread = [_query, 1] call DB_fnc_asyncCall;
+            _query = "UPDATE vehicles SET blacklist=1 WHERE pid=? AND plate=?";
+            _thread = [_query, 1, false, [_uid, _plate]] call DB_fnc_asyncCall;
         };
 
     }
@@ -140,8 +140,8 @@ _trunk = [_trunk] call DB_fnc_mresArray;
 _cargo = [_cargo] call DB_fnc_mresArray;
 
 // update
-_query = format ["UPDATE vehicles SET active='0', inventory='%3', gear='%4', fuel='%5', damage='%6' WHERE pid='%1' AND plate='%2'", _uid, _plate, _trunk, _cargo, _fuel, _damage];
-_thread = [_query,1] call DB_fnc_asyncCall;
+_query = "UPDATE vehicles SET active=0, inventory=?, gear=?, fuel=?, damage=? WHERE pid=? AND plate=?";
+_thread = [_query,1,false,[_trunk,_cargo,_fuel,_damage,_uid,_plate]] call DB_fnc_asyncCall;
 
 if (!isNil "_vehicle" && {!isNull _vehicle}) then {
     deleteVehicle _vehicle;

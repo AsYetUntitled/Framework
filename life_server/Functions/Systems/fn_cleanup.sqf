@@ -45,9 +45,9 @@ for "_i" from 0 to 1 step 0 do {
                     _uid = _dbInfo select 0;
                     _plate = _dbInfo select 1;
 
-                    _query = format ["UPDATE vehicles SET active='0', fuel='%3' WHERE pid='%1' AND plate='%2'",_uid,_plate,_fuel];
+                    _query = "UPDATE vehicles SET active=0, fuel=? WHERE pid=? AND plate=?";
 
-                    [_query,1] call DB_fnc_asyncCall;
+                    [_query,1,false,[_fuel,_uid,_plate]] call DB_fnc_asyncCall;
                 };
             };
         };

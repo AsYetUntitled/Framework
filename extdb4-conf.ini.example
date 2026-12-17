@@ -1,0 +1,35 @@
+; Copy this file to @extDB4/intercept/extdb4-conf.ini on your server (and Headless Client if used)
+; Full documentation: https://github.com/Ni1kko/extDB4/wiki/extdb4-conf.ini
+
+[Main]
+Version = 2
+
+; Optionally rename to extdb4-conf-<RANDOM>.ini on first boot for extra hardening
+Randomize Config File = false
+
+; Keep false in production so resetDatabaseLock cannot clear pools
+Allow Reset = false
+
+; Worker threads for async queries (0 = auto-detect: min 2, max 6)
+Threads = 0
+
+[Log]
+Flush = true
+; Log level: debug, info, warn, error
+Level = info
+
+[altislife]
+IP = 127.0.0.1
+Port = 3306
+Username = arma3
+Password = changeme
+Database = altislife
+Charset = utf8mb4
+Min Connections = 1
+Max Connections = 16
+Connect Timeout = 10
+Read Timeout = 30
+Write Timeout = 30
+Idle Timeout = 600
+SSL = false
+SSL Verify = false

@@ -15,11 +15,11 @@ params [
 //Bad data check
 if (_uid isEqualTo "" ||  {_name isEqualTo ""}) exitWith {};
 
-_wantedCheck = format ["SELECT wantedName FROM wanted WHERE wantedID='%1'",_uid];
-_wantedQuery = [_wantedCheck,2] call DB_fnc_asyncCall;
+_wantedCheck = "SELECT wantedName FROM wanted WHERE wantedID=?";
+_wantedQuery = [_wantedCheck,2,false,[_uid]] call DB_fnc_asyncCall;
 if (count _wantedQuery isEqualTo 0) exitWith {};
 
 if !(_name isEqualTo (_wantedQuery select 0)) then {
-    _query = format ["UPDATE wanted SET wantedName='%1' WHERE wantedID='%2'",_name,_uid];
-    [_query,2] call DB_fnc_asyncCall;
+    _query = "UPDATE wanted SET wantedName=? WHERE wantedID=?";
+    [_query,1,false,[_name,_uid]] call DB_fnc_asyncCall;
 };

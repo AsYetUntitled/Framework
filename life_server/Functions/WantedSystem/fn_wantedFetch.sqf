@@ -22,20 +22,10 @@ private _units = [];
 
 if (count _units isEqualTo 0) exitWith {[_list] remoteExec ["life_fnc_wantedList",_ret];};
 
-{
-    if (count _units > 1) then {
-        if (_inStatement isEqualTo "") then {
-            _inStatement = "'" + _x + "'";
-        } else {
-            _inStatement = _inStatement + ", '" + _x + "'";
-        };
-    } else {
-        _inStatement = _x;
-    };
-} forEach _units;
+_inStatement = (_units apply {"?"}) joinString ",";
 
-private _query = format ["SELECT wantedID, wantedName FROM wanted WHERE active='1' AND wantedID in (%1)",_inStatement];
-private _queryResult = [_query,2,true] call DB_fnc_asyncCall;
+private _query = format ["SELECT wantedID, wantedName FROM wanted WHERE active=1 AND wantedID IN (%1)",_inStatement];
+private _queryResult = [_query,2,true,_units] call DB_fnc_asyncCall;
 if (EXTDB_SETTING(getNumber,"DebugMode") isEqualTo 1) then {
     diag_log format ["Query: %1",_query];
 };
