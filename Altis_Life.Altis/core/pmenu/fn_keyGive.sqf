@@ -21,13 +21,13 @@ _vehicle = life_vehicles select parseNumber(_vehicle);
 
 if ((lbCurSel 2702) isEqualTo -1) exitWith {hint localize "STR_NOTF_didNotSelectPlayer";};
 _sel = lbCurSel _plist;
-_unit = _plist lbData _sel;
-_unit = call compile format ["%1", _unit];
-if (isNull _unit || isNil "_unit") exitWith {};
-if (_unit == player) exitWith {};
+_unit = objectFromNetId (_plist lbData _sel);
+if (isNull _unit) exitWith {};
+if (_unit isEqualTo player) exitWith {};
+if (player distance _unit > 10) exitWith {};
 
 _uid = getPlayerUID _unit;
-_owners = _vehicle getVariable "vehicle_info_owners";
+_owners = _vehicle getVariable ["vehicle_info_owners",[]];
 _index = [_uid,_owners] call TON_fnc_index;
 if (_index isEqualTo -1) then  {
     _owners pushBack [_uid,_unit getVariable ["realname",name _unit]];
@@ -35,4 +35,4 @@ if (_index isEqualTo -1) then  {
 };
 
 hint format [localize "STR_NOTF_givenKeysTo",_unit getVariable ["realname",name _unit],typeOf _vehicle];
-[_vehicle,_unit,profileName] remoteExecCAll ["TON_fnc_clientGetKey",_unit];
+[_vehicle,_unit,profileName] remoteExecCall ["TON_fnc_clientGetKey",_unit];

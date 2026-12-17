@@ -13,7 +13,7 @@ _index = _this select 1;
 
 //Fetch some information.
 _dataArr = CONTROL_DATAI(_control,_index);
-_dataArr = call compile format ["%1",_dataArr];
+_dataArr = parseSimpleArray _dataArr;
 _className = (_dataArr select 0);
 _classNameLife = _className;
 
@@ -22,7 +22,11 @@ if (!isClass (missionConfigFile >> "LifeCfgVehicles" >> _classNameLife)) then {
     diag_log format ["%1: LifeCfgVehicles class doesn't exist",_className];
 };
 
-_vehicleColor = ((M_CONFIG(getArray,"LifeCfgVehicles",_classNameLife,"textures") select (_dataArr select 1)) select 0);
+private _colorsArray = M_CONFIG(getArray,"LifeCfgVehicles",_classNameLife,"textures");
+private _selectedColor = _dataArr select 1;
+if (_selectedColor >= 0 && {_selectedColor < count _colorsArray}) then {
+    _vehicleColor = (_colorsArray select _selectedColor) select 0;
+};
 if (isNil "_vehicleColor") then {_vehicleColor = "Default";};
 
 _vehicleInfo = [_className] call life_fnc_fetchVehInfo;

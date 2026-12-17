@@ -1,3 +1,4 @@
+#include "\life_server\script_macros.hpp"
 /*
     File: fn_vehicleDelete.sqf
     Author: Bryan "Tonic" Boardwine
@@ -14,6 +15,12 @@ _unit = [_this,3,objNull,[objNull]] call BIS_fnc_param;
 _type = [_this,4,"",[""]] call BIS_fnc_param;
 
 if (_vid isEqualTo -1 || _pid isEqualTo "" || _sp isEqualTo 0 || isNull _unit || _type isEqualTo "") exitWith {};
+
+private _callerUID = RPC_CALLER_UID;
+if (!(_callerUID isEqualTo "SERVER") && {!(_callerUID isEqualTo _pid) || {!(owner _unit isEqualTo remoteExecutedOwner)}}) exitWith {
+    diag_log format ["[SECURITY] Rejected TON_fnc_vehicleDelete UID/owner spoof: caller=%1 target=%2 vid=%3",_callerUID,_pid,_vid];
+};
+
 _unit = owner _unit;
 
 _query = "UPDATE vehicles SET alive=0 WHERE pid=? AND id=?";

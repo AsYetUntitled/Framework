@@ -48,7 +48,7 @@ _playtime_update = [];
         _playtime_update pushBack [_x select 1];
     };
 } forEach TON_fnc_playtime_values_request;
-_playtime_update = (_playtime_update select 0) select 0;
+_playtime_update = if (_playtime_update isEqualTo []) then {[0,0,0]} else {(_playtime_update select 0) select 0};
 switch (_side) do {
     case west: {_playtime_update set[0,_playtime];};
     case civilian: {_playtime_update set[2,_playtime];};

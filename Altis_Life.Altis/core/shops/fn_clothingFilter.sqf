@@ -55,8 +55,7 @@ private _configArray = switch (_selection) do {
     case 4: {M_CONFIG(getArray,"Clothing",life_clothing_store,"backpacks");};
 };
 
-private "_pic";
-private "_details";
+private _prices = [];
 
 {
     _x params [
@@ -64,30 +63,36 @@ private "_details";
         ["_displayName", "", [""]],
         ["_price", 1000, [0]]
     ];
+    _price = _price max 0;
 
+    private _details = [];
+    private _pic = "";
     if !(_className isEqualTo "NONE") then {
         _details = [_className] call life_fnc_fetchCfgDetails;
-        _pic = (_details select 2);
+        _pic = _details param [2, ""];
     };
 
     if ([_x] call life_fnc_levelCheck) then {
-
-        if (isNil "_details") then {
-            _list lbAdd _displayName;
-            _list lbSetData [(lbSize _list)-1,_className];
+        private _idx = -1;
+        if (_className isEqualTo "NONE" || {_details isEqualTo []}) then {
+            _idx = _list lbAdd _displayName;
+            _list lbSetData [_idx, _className];
+            _list lbSetValue [_idx, _price];
         } else {
             if (_displayName isEqualTo "") then {
-                _list lbAdd (_details select 1);
+                _idx = _list lbAdd (_details param [1, _className]);
             } else {
-                _list lbAdd _displayName;
+                _idx = _list lbAdd _displayName;
             };
 
-            _list lbSetData [(lbSize _list)-1,_className];
-            _list lbSetValue [(lbSize _list)-1,_price];
-            _list lbSetPicture [(lbSize _list)-1,_pic];
+            _list lbSetData [_idx, _className];
+            _list lbSetValue [_idx, _price];
+            _list lbSetPicture [_idx, _pic];
         };
+        _prices pushBack _price;
     };
-    
-    true
 
+    true
 } count _configArray;
+
+uiNamespace setVariable ["Clothing_Shop_Prices", _prices];

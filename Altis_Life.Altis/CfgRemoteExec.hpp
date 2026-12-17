@@ -9,7 +9,7 @@
 #define ANYONE 0
 #define CLIENT 1
 #define SERVER 2
-#define HC HC_Life
+#define HC 1
 
 class CfgRemoteExec {
     class Functions {
@@ -170,11 +170,5 @@ class CfgRemoteExec {
     class Commands {
         mode = 1;
         jip = 0;
-
-        F(addHandgunItem,ANYONE)
-        F(addMagazine,ANYONE)
-        F(addPrimaryWeaponItem,ANYONE)
-        F(addWeapon,ANYONE)
-        F(setFuel,ANYONE)
     };
 };

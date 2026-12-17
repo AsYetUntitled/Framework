@@ -11,8 +11,8 @@ disableSerialization;
 _display = findDisplay 2400;
 _tab = _display displayCtrl 2402;
 _criminal = lbData[2401,(lbCurSel 2401)];
-_criminal = call compile format ["%1", _criminal];
-if (isNil "_criminal") exitWith {};
+_criminal = parseSimpleArray _criminal;
+if (_criminal isEqualTo []) exitWith {};
 
 if (life_HC_isActive) then {
     [player,_criminal] remoteExec ["HC_fnc_wantedCrimes",HC_Life];

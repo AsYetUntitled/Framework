@@ -14,10 +14,11 @@ if (life_spawn_point isEqualTo []) then {
     _sp = _spCfg select 0;
 
     if (playerSide isEqualTo civilian) then {
-        if (isNil {(call compile format ["%1",_sp select 0])}) then {
+        private _spBuildingList = missionNamespace getVariable [_sp select 0, []];
+        if !(_spBuildingList isEqualType [] && {!(_spBuildingList isEqualTo [])}) then {
             player setPos (getMarkerPos (_sp select 0));
         } else {
-            _spawnPos = (call compile format ["%1",_sp select 0]) call BIS_fnc_selectRandom;
+            _spawnPos = selectRandom _spBuildingList;
             _spawnPos = _spawnPos buildingPos 0;
             player setPos _spawnPos;
         };
@@ -27,11 +28,16 @@ if (life_spawn_point isEqualTo []) then {
     titleText[format ["%2 %1",_sp select 1,localize "STR_Spawn_Spawned"],"BLACK IN"];
 } else {
     if (playerSide isEqualTo civilian) then {
-        if (isNil {(call compile format ["%1",life_spawn_point select 0])}) then {
+        private _spBuildingList = missionNamespace getVariable [life_spawn_point select 0, []];
+        if !(_spBuildingList isEqualType [] && {!(_spBuildingList isEqualTo [])}) then {
 
             if (((life_spawn_point select 0) find "house") != -1) then {
-                private ["_bPos","_house","_pos"];
-                _house = nearestObjects [getMarkerPos (life_spawn_point select 0),["House_F"],10] select 0;
+                private ["_bPos","_houses","_house","_pos"];
+                _houses = nearestObjects [getMarkerPos (life_spawn_point select 0),["House_F"],10];
+                if (_houses isEqualTo []) exitWith {
+                    player setPos (getMarkerPos (life_spawn_point select 0));
+                };
+                _house = _houses select 0;
                 _bPos = [_house] call life_fnc_getBuildingPositions;
 
                 if (_bPos isEqualTo []) exitWith {
@@ -39,13 +45,16 @@ if (life_spawn_point isEqualTo []) then {
                 };
 
                 {_bPos = _bPos - [(_house buildingPos _x)];} forEach (_house getVariable ["slots",[]]);
-                _pos = _bPos call BIS_fnc_selectRandom;
+                if (_bPos isEqualTo []) exitWith {
+                    player setPos (getMarkerPos (life_spawn_point select 0));
+                };
+                _pos = selectRandom _bPos;
                 player setPosATL _pos;
             } else {
                 player setPos (getMarkerPos (life_spawn_point select 0));
             };
         } else {
-            _spawnPos = (call compile format ["%1", life_spawn_point select 0]) call BIS_fnc_selectRandom;
+            _spawnPos = selectRandom _spBuildingList;
             _spawnPos = _spawnPos buildingPos 0;
             player setPos _spawnPos;
         };

@@ -24,7 +24,11 @@ if (str(_target) in LIFE_SETTINGS(getArray,"delivery_points")) then {
 life_dp_start = _target;
 life_delivery_in_progress = true;
 
-life_dp_point = call compile format ["%1",_dp];
+life_dp_point = missionNamespace getVariable [_dp, objNull];
+if (isNull life_dp_point) exitWith {
+    life_delivery_in_progress = false;
+    life_dp_point = nil;
+};
 _dp = toUpper((_dp splitString "_") joinString " ");
 
 life_cur_task = player createSimpleTask [format ["Delivery_%1",life_dp_point]];

@@ -16,6 +16,12 @@ if (_uid isEqualTo "") exitWith {};
 if (isNull _house) exitWith {};
 if (_mode isEqualTo -1) exitWith {};
 
+private _callerUID = RPC_CALLER_UID;
+private _houseOwner = (_house getVariable ["house_owner",[""]]) param [0,"",[""]];
+if (!(_callerUID isEqualTo "SERVER") && {!(_callerUID isEqualTo _uid) || {!(_callerUID isEqualTo _houseOwner)}}) exitWith {
+    diag_log format ["[SECURITY] Rejected TON_fnc_houseGarage unauthorized caller=%1 target=%2 owner=%3",_callerUID,_uid,_houseOwner];
+};
+
 private _housePos = str (getPosATL _house);
 private "_query";
 

@@ -12,7 +12,8 @@ for [{_x=0},{_x<=_count},{_x=_x+10}] do {
     _queryResult = [_query,2,true,[_x]] call DB_fnc_asyncCall;
     if (count _queryResult isEqualTo 0) exitWith {};
     {
-        _pos = call compile format ["%1",_x select 2];
+        _pos = parseSimpleArray (_x select 2);
+        if (_pos isEqualTo []) then {continue};
         _house = nearestObject [_pos, "House"];
         _house setVariable ["house_owner",[_x select 1,_x select 3],true];
         _house setVariable ["house_id",_x select 0,true];

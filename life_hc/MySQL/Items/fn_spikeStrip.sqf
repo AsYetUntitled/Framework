@@ -6,19 +6,21 @@
     This file is for Nanou's HeadlessClient.
 
     Description:
-    This is the server-side part of it which constantly monitors the spike strip and vehicles near it.
-    First originally tried triggers but I was never any good at those nor do I like them as they
-    have a global effect.
+    Monitors a deployed spike strip on the HC and pops tires of moving vehicles that cross it.
 */
-private ["_nearVehicles","_spikeStrip"];
-_spikeStrip = [_this,0,objNull,[objNull]] call BIS_fnc_param;
-if (isNull _spikeStrip) exitWith {}; //Bad vehicle type passed.
+private _spikeStrip = param [0,objNull,[objNull]];
+if (isNull _spikeStrip) exitWith {};
 
-waitUntil {_nearVehicles = nearestObjects[getPos _spikeStrip,["Car"],5]; count _nearVehicles > 0 || isNull _spikeStrip};
+private _nearVehicles = [];
+waitUntil {
+    sleep 0.05;
+    _nearVehicles = (nearestObjects [getPos _spikeStrip,["Car"],5]) select {abs (speed _x) > 3};
+    !(_nearVehicles isEqualTo []) || {isNull _spikeStrip}
+};
 
-if (isNull _spikeStrip) exitWith {}; //It was picked up?
-_vehicle = _nearVehicles select 0;
+if (isNull _spikeStrip) exitWith {};
+private _vehicle = _nearVehicles param [0,objNull];
+if (isNull _vehicle) exitWith {deleteVehicle _spikeStrip;};
 
-if (isNil "_vehicle") exitWith {deleteVehicle _spikeStrip;};
 [_vehicle] remoteExec ["life_fnc_spikeStripEffect",_vehicle];
 deleteVehicle _spikeStrip;

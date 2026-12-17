@@ -18,11 +18,12 @@ if (isNull _house || _uid isEqualTo "") exitWith {};
 _housePos = str (getPosATL _house);
 
 _query = "INSERT INTO houses (pid, pos, owned) VALUES(?, ?, 1)";
-[_query,1,false,[_uid,_housePos]] call HC_fnc_asyncCall;
-
-sleep 0.3;
-
-_query = "SELECT id FROM houses WHERE pos=? AND pid=? AND owned=1";
-_queryResult = [_query,2,false,[_housePos,_uid]] call HC_fnc_asyncCall;
-
-_house setVariable ["house_id",(_queryResult select 0),true];
+EXTDB_PROTO dbAsync [_query,[_uid,_housePos],{
+    params ["_ok","","_meta","_houseObj"];
+    if (_ok && {!isNull _houseObj}) then {
+        private _hid = _meta getOrDefault ["insertIdNum",-1];
+        if (_hid isEqualType 0 && {_hid > 0}) then {
+            _houseObj setVariable ["house_id",_hid,true];
+        };
+    };
+},_house];

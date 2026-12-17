@@ -88,12 +88,9 @@ _colorArray = M_CONFIG(getArray,"LifeCfgVehicles",_classNameLife,"textures");
     };
 } forEach _colorArray;
 
-_numberindexcolorarray = [];
-for "_i" from 0 to (count(_colorArray) - 1) do {
-    _numberindexcolorarray pushBack _i;
+if (lbSize _ctrl > 0) then {
+    _ctrl lbSetCurSel (floor random (lbSize _ctrl));
 };
-_indexrandom = _numberindexcolorarray call BIS_fnc_selectRandom;
-_ctrl lbSetCurSel _indexrandom;
 
 if (_className in (LIFE_SETTINGS(getArray,"vehicleShop_rentalOnly"))) then {
     ctrlEnable [2309,false];

@@ -21,11 +21,12 @@ _className = typeOf _container;
 _dir = str [vectorDir _container, vectorUp _container];
 
 _query = "INSERT INTO containers (pid, pos, classname, inventory, gear, owned, dir) VALUES(?, ?, ?, '""[[],0]""', '""[]""', 1, ?)";
-[_query,1,false,[_uid,_containerPos,_className,_dir]] call HC_fnc_asyncCall;
-
-sleep 0.3;
-
-_query = "SELECT id FROM containers WHERE pos=? AND pid=? AND owned=1";
-_queryResult = [_query,2,false,[_containerPos,_uid]] call HC_fnc_asyncCall;
-
-_container setVariable ["container_id",(_queryResult select 0),true];
+EXTDB_PROTO dbAsync [_query,[_uid,_containerPos,_className,_dir],{
+    params ["_ok","","_meta","_contObj"];
+    if (_ok && {!isNull _contObj}) then {
+        private _cid = _meta getOrDefault ["insertIdNum",-1];
+        if (_cid isEqualType 0 && {_cid > 0}) then {
+            _contObj setVariable ["container_id",_cid,true];
+        };
+    };
+},_container];

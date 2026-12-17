@@ -32,7 +32,7 @@ if (!isNull _house) then {
             _message = 3;
             if (!_isFloating) then {
                 _message = 4;
-                _containers = _house getVariable ["containers",[]];
+                _containers = (_house getVariable ["containers",[]]) select {!isNull _x};
                 _houseCfg = [(typeOf _house)] call life_fnc_houseConfig;
                 if (_houseCfg isEqualTo []) exitWith {};
                 if (count _containers < (_houseCfg select 1)) then {

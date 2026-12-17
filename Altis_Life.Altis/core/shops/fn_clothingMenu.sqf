@@ -35,6 +35,7 @@ _exit = [_conditions] call life_fnc_levelCheck;
 if !(_exit) exitWith {hint localize "STR_Shop_Veh_NoLicense";};
 
 //Save old inventory
+private _oldLoadout = getUnitLoadout player;
 life_oldClothes = uniform player;
 life_olduniformItems = uniformItems player;
 life_oldBackpack = backpack player;
@@ -214,99 +215,62 @@ camDestroy life_shop_cam;
 life_clothing_filter = 0;
 if (isNil "life_clothesPurchased") exitWith {
     life_clothing_purchase = [-1,-1,-1,-1,-1];
-    if !(life_oldClothes isEqualTo "") then {player addUniform life_oldClothes;} else {removeUniform player};
-    if !(life_oldHat isEqualTo "") then {player addHeadgear life_oldHat} else {removeHeadgear player;};
-    if !(life_oldGlasses isEqualTo "") then {player addGoggles life_oldGlasses;} else {removeGoggles player};
-    if !(backpack player isEqualTo "") then {
-        if (life_oldBackpack isEqualTo "") then {
-            removeBackpack player;
-        } else {
-            removeBackpack player;
-            player addBackpack life_oldBackpack;
-            clearAllItemsFromBackpack player;
-            if (count life_oldBackpackItems > 0) then {
-                {
-                    [_x,true,true] call life_fnc_handleItem;
-                    true
-                } count life_oldBackpackItems;
-            };
-        };
-    };
-
-    if (count life_oldUniformItems > 0) then {
-        {
-            [_x,true,false,false,true] call life_fnc_handleItem;
-            true
-        } count life_oldUniformItems;
-    };
-
-    if (vest player != "") then {
-        if (life_oldVest isEqualTo "") then {
-            removeVest player;
-        } else {
-            player addVest life_oldVest;
-            if (count life_oldVestItems > 0) then {
-                {
-                    [_x,true,false,false,true] call life_fnc_handleItem;
-                    true
-                } count life_oldVestItems;
-            };
-        };
+    player setUnitLoadout _oldLoadout;
+    life_maxWeight = if (backpack player isEqualTo "") then {
+        LIFE_SETTINGS(getNumber,"total_maxWeight");
+    } else {
+        LIFE_SETTINGS(getNumber,"total_maxWeight") + round (FETCH_CONFIG2(getNumber,"CfgVehicles",(backpack player),"maximumload") / 4);
     };
     [] call life_fnc_playerSkins;
 };
 life_clothesPurchased = nil;
 
-//Check uniform purchase.
+private _newLoadout = getUnitLoadout player;
+
+// Uniform
 if ((life_clothing_purchase select 0) isEqualTo -1) then {
-    if (life_oldClothes != uniform player) then {player addUniform life_oldClothes;};
-};
-//Check hat
-if ((life_clothing_purchase select 1) isEqualTo -1) then {
-    if (life_oldHat != headgear player) then {
-        if (life_oldHat isEqualTo "") then {
-            removeHeadGear player;
-        } else {
-            player addHeadGear life_oldHat;
-        };
-    };
-};
-//Check glasses
-if ((life_clothing_purchase select 2) isEqualTo -1) then {
-    if (life_oldGlasses != goggles player) then {
-        if (life_oldGlasses isEqualTo "") then  {
-            removeGoggles player;
-        } else {
-            player addGoggles life_oldGlasses;
-        };
-    };
-};
-//Check Vest
-if ((life_clothing_purchase select 3) isEqualTo -1) then {
-    if (life_oldVest != vest player) then {
-        if (life_oldVest isEqualTo "") then {removeVest player;} else {
-            player addVest life_oldVest;
-            {
-                [_x,true,false,false,true] call life_fnc_handleItem;
-                true
-            } count life_oldVestItems;
-        };
+    _newLoadout set [3, _oldLoadout select 3];
+} else {
+    if !((_newLoadout select 3) isEqualTo []) then {
+        (_newLoadout select 3) set [1, (_oldLoadout select 3) param [1, []]];
     };
 };
 
-//Check Backpack
-if ((life_clothing_purchase select 4) isEqualTo -1) then {
-    if (life_oldBackpack != backpack player) then {
-        if (life_oldBackpack isEqualTo "") then {removeBackpack player;} else {
-            removeBackpack player;
-            player addBackpack life_oldBackpack;
-            {
-                [_x,true,true] call life_fnc_handleItem;
-                true
-            } count life_oldBackpackItems;
-        };
+// Headgear
+if ((life_clothing_purchase select 1) isEqualTo -1) then {
+    _newLoadout set [6, _oldLoadout select 6];
+};
+
+// Goggles
+if ((life_clothing_purchase select 2) isEqualTo -1) then {
+    _newLoadout set [7, _oldLoadout select 7];
+};
+
+// Vest
+if ((life_clothing_purchase select 3) isEqualTo -1) then {
+    _newLoadout set [4, _oldLoadout select 4];
+} else {
+    if !((_newLoadout select 4) isEqualTo []) then {
+        (_newLoadout select 4) set [1, (_oldLoadout select 4) param [1, []]];
     };
 };
+
+// Backpack
+if ((life_clothing_purchase select 4) isEqualTo -1) then {
+    _newLoadout set [5, _oldLoadout select 5];
+} else {
+    if !((_newLoadout select 5) isEqualTo []) then {
+        (_newLoadout select 5) set [1, (_oldLoadout select 5) param [1, []]];
+    };
+};
+
+player setUnitLoadout _newLoadout;
+life_maxWeight = if (backpack player isEqualTo "") then {
+    LIFE_SETTINGS(getNumber,"total_maxWeight");
+} else {
+    LIFE_SETTINGS(getNumber,"total_maxWeight") + round (FETCH_CONFIG2(getNumber,"CfgVehicles",(backpack player),"maximumload") / 4);
+};
+[] call life_fnc_playerSkins;
 
 life_clothing_purchase = [-1,-1,-1,-1,-1];
 [] call life_fnc_saveGear;

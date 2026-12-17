@@ -4,13 +4,13 @@
     Author: Daniel Stuart
 
     Description:
-    Set Weapon Shop in accessories mode
+    Set Weapon Shop in accessories mode using native compatibleItems.
 */
 disableSerialization;
 
 if ((uiNamespace getVariable ["Weapon_Accessories", 0]) isEqualTo 0) then {
-    private _weapon = lbData [38403, lbCurSel (38403)];
-    private _compatibleItems = _weapon call BIS_fnc_compatibleItems; //Fetch all compatible Items for the weapons.
+    private _weapon = lbData [38403, lbCurSel 38403];
+    private _compatibleItems = compatibleItems _weapon;
     uiNamespace setVariable ["Accessories_Array", _compatibleItems];
     uiNamespace setVariable ["Weapon_Accessories", 1];
 } else {

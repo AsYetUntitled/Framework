@@ -1,3 +1,4 @@
+#include "\life_server\script_macros.hpp"
 /*
     File: fn_updatePartial.sqf
     Author: Bryan "Tonic" Boardwine
@@ -12,6 +13,11 @@ _side = [_this,1,sideUnknown,[civilian]] call BIS_fnc_param;
 _mode = [_this,3,-1,[0]] call BIS_fnc_param;
 
 if (_uid isEqualTo "" || _side isEqualTo sideUnknown) exitWith {}; //Bad.
+
+private _callerUID = RPC_CALLER_UID;
+if (!(_callerUID isEqualTo "SERVER") && {!(_callerUID isEqualTo _uid)}) exitWith {
+    diag_log format ["[SECURITY] Rejected DB_fnc_updatePartial UID spoof: caller=%1 target=%2 mode=%3",_callerUID,_uid,_mode];
+};
 _query = "";
 private _queryParams = [];
 

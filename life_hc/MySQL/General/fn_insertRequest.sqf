@@ -31,6 +31,14 @@ _queryResult = [_query,2,false,[_uid]] call HC_fnc_asyncCall;
 if (_queryResult isEqualType "") exitWith {[] remoteExecCall ["SOCK_fnc_dataQuery",_returnToSender];}; //There was an entry!
 if !(count _queryResult isEqualTo 0) exitWith {[] remoteExecCall ["SOCK_fnc_dataQuery",_returnToSender];};
 
+//Compute authoritative starting funds
+_money = 0;
+_bank = switch (side _returnToSender) do {
+    case west: {LIFE_SETTINGS(getNumber,"bank_cop")};
+    case independent: {LIFE_SETTINGS(getNumber,"bank_med")};
+    default {LIFE_SETTINGS(getNumber,"bank_civ")};
+};
+
 //Clense and prepare some information.
 _name = [_name] call HC_fnc_mresString; //Clense the name of bad chars.
 _alias = [[_name]] call HC_fnc_mresArray;

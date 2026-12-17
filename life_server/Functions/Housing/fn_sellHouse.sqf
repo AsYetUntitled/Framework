@@ -1,3 +1,4 @@
+#include "\life_server\script_macros.hpp"
 /*
     File: fn_sellHouse.sqf
     Author: Bryan "Tonic" Boardwine
@@ -9,6 +10,12 @@
 private ["_house","_houseID","_ownerID","_housePos","_query","_radius","_containers"];
 _house = [_this,0,objNull,[objNull]] call BIS_fnc_param;
 if (isNull _house) exitWith {systemChat ":SERVER:sellHouse: House is null";};
+
+private _callerUID = RPC_CALLER_UID;
+private _houseOwner = (_house getVariable ["house_owner",[""]]) param [0,"",[""]];
+if (!(_callerUID isEqualTo "SERVER") && {!(_callerUID isEqualTo _houseOwner)}) exitWith {
+    diag_log format ["[SECURITY] Rejected TON_fnc_sellHouse unauthorized caller=%1 owner=%2",_callerUID,_houseOwner];
+};
 
 _houseID = _house getVariable ["house_id",-1];
 private _queryParams = [];

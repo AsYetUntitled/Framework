@@ -39,8 +39,6 @@ if !(count _queryResult isEqualTo 0) then {
     _query = "SELECT wantedCrimes, wantedBounty FROM wanted WHERE wantedID=?";
     _queryResult = [_query,2,false,[_uid]] call DB_fnc_asyncCall;
     _pastCrimes = [_queryResult select 0] call DB_fnc_mresToArray;
-
-    if (_pastCrimes isEqualType "") then {_pastCrimes = call compile format ["%1", _pastCrimes];};
     _pastCrimes pushBack _number;
     _pastCrimes = [_pastCrimes] call DB_fnc_mresArray;
     _query = "UPDATE wanted SET wantedCrimes=?, wantedBounty=wantedBounty + ?, active=1 WHERE wantedID=?";

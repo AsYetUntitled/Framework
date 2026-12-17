@@ -178,8 +178,14 @@ TON_fnc_requestClientID =
 "life_fnc_RequestClientId" addPublicVariableEventHandler TON_fnc_requestClientID;
 
 /* Event handler for logs */
-"money_log" addPublicVariableEventHandler {diag_log (_this select 1)};
-"advanced_log" addPublicVariableEventHandler {diag_log (_this select 1)};
+"money_log" addPublicVariableEventHandler {
+    private _msg = _this select 1;
+    if (_msg isEqualType "" && {count _msg <= 1024}) then {diag_log _msg;};
+};
+"advanced_log" addPublicVariableEventHandler {
+    private _msg = _this select 1;
+    if (_msg isEqualType "" && {count _msg <= 1024}) then {diag_log _msg;};
+};
 
 /* Miscellaneous mission-required stuff */
 life_wanted_list = [];

@@ -19,16 +19,14 @@ _containers = [_query,2,true,[_uid]] call DB_fnc_asyncCall;
 
 _containerss = [];
 {
-    _position = call compile format ["%1",_x select 1];
+    _position = parseSimpleArray (_x select 1);
     _house = nearestObject [_position, "House"];
-    _direction = call compile format ["%1",_x select 5];
+    _direction = parseSimpleArray (_x select 5);
     _trunk = [_x select 3] call DB_fnc_mresToArray;
-    if (_trunk isEqualType "") then {_trunk = call compile format ["%1", _trunk];};
     _gear = [_x select 4] call DB_fnc_mresToArray;
-    if (_gear isEqualType "") then {_gear = call compile format ["%1", _gear];};
     _container = createVehicle[_x select 2,[0,0,999],[],0,"NONE"];
     waitUntil {!isNil "_container" && {!isNull _container}};
-    _containerss = _house getVariable ["containers",[]];
+    _containerss = (_house getVariable ["containers",[]]) select {!isNull _x};
     _containerss pushBack _container;
     _container allowDamage false;
     _container enableRopeAttach false;
@@ -77,7 +75,7 @@ _houses = [_query,2,true,[_uid]] call DB_fnc_asyncCall;
 
 _return = [];
 {
-    _pos = call compile format ["%1",_x select 1];
+    _pos = parseSimpleArray (_x select 1);
     _house = nearestObject [_pos, "House"];
     _house allowDamage false;
     _return pushBack [_x select 1];

@@ -19,9 +19,11 @@ _resourceItems = LIFE_SETTINGS(getArray,"save_vehicle_items");
 if (isNull _vehicle || isNull _unit) exitWith {life_impound_inuse = false; _ownerID publicVariableClient "life_impound_inuse";life_garage_store = false;_ownerID publicVariableClient "life_garage_store";}; //Bad data passed.
 _vInfo = _vehicle getVariable ["dbInfo",[]];
 
+private _vid = -1;
 if (count _vInfo > 0) then {
     _plate = _vInfo select 1;
     _uid = _vInfo select 0;
+    _vid = _vInfo param [2,-1];
 };
 
 // save damage.
@@ -49,8 +51,13 @@ if (_impound) exitWith {
             deleteVehicle _vehicle;
         };
     } else {    // no free repairs!
-        _query = "UPDATE vehicles SET active=0, fuel=?, damage=? WHERE pid=? AND plate=?";
-        _thread = [_query,1,false,[_fuel,_damage,_uid,_plate]] call HC_fnc_asyncCall;
+        if !(_vid isEqualTo -1) then {
+            _query = "UPDATE vehicles SET active=0, fuel=?, damage=? WHERE id=? AND pid=?";
+            _thread = [_query,1,false,[_fuel,_damage,_vid,_uid]] call HC_fnc_asyncCall;
+        } else {
+            _query = "UPDATE vehicles SET active=0, fuel=?, damage=? WHERE pid=? AND plate=?";
+            _thread = [_query,1,false,[_fuel,_damage,_uid,_plate]] call HC_fnc_asyncCall;
+        };
 
         if (!isNil "_vehicle" && {!isNull _vehicle}) then {
             deleteVehicle _vehicle;
@@ -104,8 +111,13 @@ if (LIFE_SETTINGS(getNumber,"save_vehicle_virtualItems") isEqualTo 1) then {
         if (_blacklist) then {
             [_uid, _profileName, "481"] remoteExecCall["HC_fnc_wantedAdd", HC_Life];
 
-            _query = "UPDATE vehicles SET blacklist=1 WHERE pid=? AND plate=?";
-            _thread = [_query, 1, false, [_uid, _plate]] call HC_fnc_asyncCall;
+            if !(_vid isEqualTo -1) then {
+                _query = "UPDATE vehicles SET blacklist=1 WHERE id=? AND pid=?";
+                _thread = [_query, 1, false, [_vid, _uid]] call HC_fnc_asyncCall;
+            } else {
+                _query = "UPDATE vehicles SET blacklist=1 WHERE pid=? AND plate=?";
+                _thread = [_query, 1, false, [_uid, _plate]] call HC_fnc_asyncCall;
+            };
         };
 
     }
@@ -142,8 +154,13 @@ _trunk = [_trunk] call HC_fnc_mresArray;
 _cargo = [_cargo] call HC_fnc_mresArray;
 
 // update
-_query = "UPDATE vehicles SET active=0, inventory=?, gear=?, fuel=?, damage=? WHERE pid=? AND plate=?";
-_thread = [_query,1,false,[_trunk,_cargo,_fuel,_damage,_uid,_plate]] call HC_fnc_asyncCall;
+if !(_vid isEqualTo -1) then {
+    _query = "UPDATE vehicles SET active=0, inventory=?, gear=?, fuel=?, damage=? WHERE id=? AND pid=?";
+    _thread = [_query,1,false,[_trunk,_cargo,_fuel,_damage,_vid,_uid]] call HC_fnc_asyncCall;
+} else {
+    _query = "UPDATE vehicles SET active=0, inventory=?, gear=?, fuel=?, damage=? WHERE pid=? AND plate=?";
+    _thread = [_query,1,false,[_trunk,_cargo,_fuel,_damage,_uid,_plate]] call HC_fnc_asyncCall;
+};
 
 if (!isNil "_vehicle" && {!isNull _vehicle}) then {
     deleteVehicle _vehicle;

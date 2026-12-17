@@ -21,7 +21,6 @@ private _queryResult = [_query,2,false,[_criminal select 0]] call DB_fnc_asyncCa
 _ret = owner _ret;
 
 private _type = [_queryResult select 0] call DB_fnc_mresToArray;
-if (_type isEqualType "") then {_type = call compile format ["%1", _type];};
 
 private _crimesArr = [];
 {

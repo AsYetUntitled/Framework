@@ -82,9 +82,7 @@ if !(count _queryResult isEqualTo 0) then
 {
     _crime = "SELECT wantedCrimes, wantedBounty FROM wanted WHERE wantedID=?";
     _crimeresult = [_crime,2,false,[_uid]] call HC_fnc_asyncCall;
-    _pastcrimess = [_crimeresult select 0] call HC_fnc_mresToArray;
-    if (_pastcrimess isEqualType "") then {_pastcrimess = call compile format ["%1", _pastcrimess];};
-    _pastCrimes = _pastcrimess;
+    _pastCrimes = [_crimeresult select 0] call HC_fnc_mresToArray;
     _pastCrimes pushBack _number;
     _pastCrimes = [_pastCrimes] call HC_fnc_mresArray;
     _query = "UPDATE wanted SET wantedCrimes=?, wantedBounty=wantedBounty + ?, active=1 WHERE wantedID=?";

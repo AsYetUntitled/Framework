@@ -33,6 +33,12 @@ switch (_mode) do {
     };
 
     case 1: {
+        if (count _this <= 2) exitWith {
+            private _funds = (_group getVariable ["gang_bank",0]) max 0;
+            _query = "UPDATE gangs SET bank=? WHERE id=?";
+            _queryParams = [([_funds] call HC_fnc_numberSafe),_groupID];
+        };
+
         params [
             "",
             "",
@@ -42,12 +48,13 @@ switch (_mode) do {
             ["_cash",0,[0]]
         ];
 
+        if (_value <= 0 || {_value > 999999} || {isNull _unit}) exitWith {};
+
         private _funds = _group getVariable ["gang_bank",0];
         if (_deposit) then {
             _funds = _funds + _value;
             _group setVariable ["gang_bank",_funds,true];
             [1,"STR_ATM_DepositSuccessG",true,[_value]] remoteExecCall ["life_fnc_broadcast",remoteExecutedOwner];
-            _cash = _cash - _value;
         } else {
             if (_value > _funds) exitWith {
                 [1,"STR_ATM_NotEnoughFundsG",true] remoteExecCall ["life_fnc_broadcast",remoteExecutedOwner];
@@ -67,7 +74,7 @@ switch (_mode) do {
         };
         _query = "UPDATE gangs SET bank=? WHERE id=?";
         _queryParams = [([_funds] call HC_fnc_numberSafe),_groupID];
-        [getPlayerUID _unit,side _unit,_cash,0] call HC_fnc_updatePartial;
+        [getPlayerUID _unit,side _unit,(_cash max 0),0] call HC_fnc_updatePartial;
     };
 
     case 2: {
@@ -83,14 +90,16 @@ switch (_mode) do {
     };
 
     case 4: {
-        _members = _group getVariable "gang_members";
-        if (count _members > (_group getVariable ["gang_maxMembers",8])) then {
+        _members = _group getVariable ["gang_members",[]];
+        if !(_members isEqualType []) exitWith {};
+        _maxMembers = _group getVariable ["gang_maxMembers",8];
+        if (count _members > _maxMembers) then {
             _membersFinal = [];
-            for "_i" from 0 to _maxMembers -1 do {
+            for "_i" from 0 to (_maxMembers - 1) do {
                 _membersFinal pushBack (_members select _i);
             };
         } else {
-            _membersFinal = _group getVariable "gang_members";
+            _membersFinal = _members;
         };
         _membersFinal = [_membersFinal] call HC_fnc_mresArray;
         _query = "UPDATE gangs SET members=? WHERE id=?";

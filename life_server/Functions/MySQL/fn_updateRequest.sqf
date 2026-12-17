@@ -1,3 +1,4 @@
+#include "\life_server\script_macros.hpp"
 /*
     File: fn_updateRequest.sqf
     Author: Bryan "Tonic" Boardwine
@@ -20,6 +21,11 @@ _position = [_this,10,[],[[]]] call BIS_fnc_param;
 
 //Get to those error checks.
 if ((_uid isEqualTo "") || (_name isEqualTo "")) exitWith {};
+
+private _callerUID = RPC_CALLER_UID;
+if (!(_callerUID isEqualTo "SERVER") && {!(_callerUID isEqualTo _uid)}) exitWith {
+    diag_log format ["[SECURITY] Rejected DB_fnc_updateRequest UID spoof: caller=%1 target=%2",_callerUID,_uid];
+};
 
 //Parse and setup some data.
 _name = [_name] call DB_fnc_mresString;
@@ -46,7 +52,7 @@ _playtime_update = [];
         _playtime_update pushBack [_x select 1];
     };
 } forEach TON_fnc_playtime_values_request;
-_playtime_update = (_playtime_update select 0) select 0;
+_playtime_update = if (_playtime_update isEqualTo []) then {[0,0,0]} else {(_playtime_update select 0) select 0};
 switch (_side) do {
     case west: {_playtime_update set[0,_playtime];};
     case civilian: {_playtime_update set[2,_playtime];};

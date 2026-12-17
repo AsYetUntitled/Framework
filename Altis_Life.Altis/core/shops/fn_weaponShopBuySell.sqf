@@ -8,9 +8,16 @@
 */
 disableSerialization;
 private ["_price","_item","_itemInfo","_bad"];
-if ((lbCurSel 38403) isEqualTo -1) exitWith {hint localize "STR_Shop_Weapon_NoSelect"};
-_price = lbValue[38403,(lbCurSel 38403)]; if (isNil "_price") then {_price = 0;};
-_item = lbData[38403,(lbCurSel 38403)];
+private _curSel = lbCurSel 38403;
+if (_curSel isEqualTo -1) exitWith {hint localize "STR_Shop_Weapon_NoSelect"};
+private _prices = uiNamespace getVariable ["Weapon_Shop_Prices",[]];
+if ((uiNamespace getVariable ["Weapon_Shop_Filter",0]) isEqualTo 1) then {
+    _price = uiNamespace getVariable ["Weapon_Shop_SelectedPrice", lbValue [38403, _curSel]];
+} else {
+    _price = if (_curSel >= 0 && {_curSel < count _prices}) then {_prices select _curSel} else {lbValue [38403, _curSel]};
+};
+if (isNil "_price" || {!(_price isEqualType 0)} || {_price < 0}) exitWith {};
+_item = lbData [38403, _curSel];
 _itemInfo = [_item] call life_fnc_fetchCfgDetails;
 
 _bad = "";
