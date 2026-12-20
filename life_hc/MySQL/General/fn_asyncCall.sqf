@@ -2,53 +2,67 @@
 /*
     File: fn_asyncCall.sqf
     Author: Bryan "Tonic" Boardwine
+    Updated for extDB4 (Native Intercept API)
 
     Description:
-    Commits an asynchronous call to ExtDB
+    Commits an asynchronous call to extDB4 using native SQF types
+    (no 10 KB multipart limit, no call compile, supports prepared statements).
 
     Parameters:
         0: STRING (Query to be ran).
-        1: INTEGER (1 = ASYNC + not return for update/insert, 2 = ASYNC + return for query's).
-        3: BOOL (True to return a single array, false to return multiple entries mainly for garage).
+        1: INTEGER (1 = ASYNC fire-and-forget for update/insert, 2 = ASYNC + return for queries).
+        2: BOOL (False to return the first row, true to return all rows as an array of arrays).
+        3: ARRAY or HASHMAP (Optional prepared statement parameters for ? or :named placeholders).
 */
-private ["_queryStmt","_mode","_multiarr","_queryResult","_key","_return","_loop"];
-_queryStmt = [_this,0,"",[""]] call BIS_fnc_param;
-_mode = [_this,1,1,[0]] call BIS_fnc_param;
-_multiarr = [_this,2,false,[false]] call BIS_fnc_param;
+params [
+    ["_queryStmt", "", [""]],
+    ["_mode", 1, [0]],
+    ["_multiarr", false, [false]],
+    ["_params", [], [[], createHashMap]]
+];
 
-_key = EXTDB format ["%1:%2:%3",_mode,FETCH_CONST(life_sql_id),_queryStmt];
+if (_queryStmt isEqualTo "") exitWith {
+    if (_mode isEqualTo 1) then {false} else {[]};
+};
 
-if (_mode isEqualTo 1) exitWith {true};
+private _proto = EXTDB_PROTO;
+private _hasParams = count _params > 0;
 
-_key = call compile format ["%1",_key];
-_key = (_key select 1);
-_queryResult = EXTDB format ["4:%1", _key];
-
-//Make sure the data is received
-if (_queryResult isEqualTo "[3]") then {
-    for "_i" from 0 to 1 step 0 do {
-        if (!(_queryResult isEqualTo "[3]")) exitWith {};
-        _queryResult = EXTDB format ["4:%1", _key];
+if (_mode isEqualTo 1) exitWith {
+    if (_hasParams) then {
+        _proto dbExecute [_queryStmt, _params];
+    } else {
+        _proto dbExecute _queryStmt;
     };
 };
 
-if (_queryResult isEqualTo "[5]") then {
-    _loop = true;
-    for "_i" from 0 to 1 step 0 do { // extDB3 returned that result is Multi-Part Message
-        _queryResult = "";
-        for "_i" from 0 to 1 step 0 do {
-            _pipe = EXTDB format ["5:%1", _key];
-            if (_pipe isEqualTo "") exitWith {_loop = false};
-            _queryResult = _queryResult + _pipe;
-        };
-    if (!_loop) exitWith {};
+private _queryResult = if (canSuspend) then {
+    private _ticket = if (_hasParams) then {
+        _proto dbAsyncQuery [_queryStmt, _params];
+    } else {
+        _proto dbAsyncQuery _queryStmt;
+    };
+    if (_ticket isEqualTo "") exitWith {
+        [false, "Failed to queue async query"];
+    };
+    waitUntil {dbIsReady _ticket};
+    dbFetch _ticket;
+} else {
+    if (_hasParams) then {
+        _proto dbQuery [_queryStmt, _params];
+    } else {
+        _proto dbQuery _queryStmt;
     };
 };
-_queryResult = call compile _queryResult;
-if ((_queryResult select 0) isEqualTo 0) exitWith {diag_log format ["extDB3: Protocol Error: %1", _queryResult]; []};
-_return = (_queryResult select 1);
-if (!_multiarr && count _return > 0) then {
-    _return = (_return select 0);
+
+if !(_queryResult param [0, false]) exitWith {
+    diag_log format ["extDB4-HC: Protocol Error: %1 | Query: %2", _queryResult param [1, "Unknown error"], _queryStmt];
+    [];
+};
+
+private _return = _queryResult param [1, []];
+if (!_multiarr && {count _return > 0}) then {
+    _return = _return select 0;
 };
 
 _return;

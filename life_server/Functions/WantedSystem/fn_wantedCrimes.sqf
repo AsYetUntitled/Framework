@@ -15,13 +15,12 @@ params [
     ["_criminal",[],[]]
 ];
 
-private _query = format ["SELECT wantedCrimes, wantedBounty FROM wanted WHERE active='1' AND wantedID='%1'",_criminal select 0];
-private _queryResult = [_query,2] call DB_fnc_asyncCall;
+private _query = "SELECT wantedCrimes, wantedBounty FROM wanted WHERE active=1 AND wantedID=?";
+private _queryResult = [_query,2,false,[_criminal select 0]] call DB_fnc_asyncCall;
 
 _ret = owner _ret;
 
 private _type = [_queryResult select 0] call DB_fnc_mresToArray;
-if (_type isEqualType "") then {_type = call compile format ["%1", _type];};
 
 private _crimesArr = [];
 {

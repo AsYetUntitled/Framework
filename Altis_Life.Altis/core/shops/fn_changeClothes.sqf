@@ -17,7 +17,9 @@ if (isNull _control) exitWith {hint localize "STR_Shop_NoDisplay"};
 if (life_cMenu_lock) exitWith {};
 life_cMenu_lock = true;
 
-life_clothing_purchase set[life_clothing_filter,(_control lbValue _selection)];
+private _prices = uiNamespace getVariable ["Clothing_Shop_Prices",[]];
+private _itemPrice = if (_selection >= 0 && {_selection < count _prices}) then {_prices select _selection} else {(_control lbValue _selection) max 0};
+life_clothing_purchase set [life_clothing_filter, _itemPrice];
 _data = _control lbData _selection;
 
 if (_data isEqualTo "NONE") then {
@@ -35,7 +37,7 @@ if (_data isEqualTo "NONE") then {
 };
 
 life_cMenu_lock = false;
-_price ctrlSetStructuredText parseText format [(localize "STR_GNOTF_Price")+ " <t color='#8cff9b'>$%1</t>",[(_control lbValue _selection)] call life_fnc_numberText];
+_price ctrlSetStructuredText parseText format [(localize "STR_GNOTF_Price")+ " <t color='#8cff9b'>$%1</t>",[_itemPrice] call life_fnc_numberText];
 
 _totalPrice = 0;
 {

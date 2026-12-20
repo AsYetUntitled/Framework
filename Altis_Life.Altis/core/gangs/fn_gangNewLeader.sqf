@@ -9,11 +9,12 @@
 private ["_unit","_unitID","_members","_action","_index"];
 disableSerialization;
 
+if !(((group player) getVariable ["gang_owner",""]) isEqualTo (getPlayerUID player)) exitWith {};
 if ((lbCurSel 2621) isEqualTo -1) exitWith {hint localize "STR_GNOTF_TransferSelect"};
-_unit = call compile format ["%1",CONTROL_DATA(2621)];
+_unit = objectFromNetId (CONTROL_DATA(2621));
 
 if (isNull _unit) exitWith {}; //Bad unit?
-if (_unit == player) exitWith {hint localize "STR_GNOTF_TransferSelf"};
+if (_unit isEqualTo player) exitWith {hint localize "STR_GNOTF_TransferSelf"};
 
 _action = [
     format [localize "STR_GNOTF_TransferMSG",_unit getVariable ["realname",name _unit]],

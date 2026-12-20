@@ -31,9 +31,9 @@ _near_units = [];
 {
     if (!isNull _x && alive _x && player distance _x < 10 && !(_x isEqualTo player)) then {
         _near lbAdd format ["%1 - %2",_x getVariable ["realname",name _x], side _x];
-        _near lbSetData [(lbSize _near)-1,str(_x)];
+        _near lbSetData [(lbSize _near)-1,netId _x];
         _near_i lbAdd format ["%1 - %2",_x getVariable ["realname",name _x], side _x];
-        _near_i lbSetData [(lbSize _near)-1,str(_x)];
+        _near_i lbSetData [(lbSize _near_i)-1,netId _x];
     };
 } forEach _near_units;
 

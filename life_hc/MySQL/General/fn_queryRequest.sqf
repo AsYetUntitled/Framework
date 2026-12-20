@@ -26,16 +26,16 @@ if (LIFE_SETTINGS(getNumber,"player_deathLog") isEqualTo 1) then {
 
 _query = switch (_side) do {
     // West - 11 entries returned
-    case west: {format ["SELECT pid, name, cash, bankacc, adminlevel, donorlevel, cop_licenses, coplevel, cop_gear, blacklist, cop_stats, playtime FROM players WHERE pid='%1'",_uid];};
+    case west: {"SELECT pid, name, cash, bankacc, adminlevel, donorlevel, cop_licenses, coplevel, cop_gear, blacklist, cop_stats, playtime FROM players WHERE pid=?";};
     // Civilian - 12 entries returned
-    case civilian: {format ["SELECT pid, name, cash, bankacc, adminlevel, donorlevel, civ_licenses, arrested, civ_gear, civ_stats, civ_alive, civ_position, playtime FROM players WHERE pid='%1'",_uid];};
+    case civilian: {"SELECT pid, name, cash, bankacc, adminlevel, donorlevel, civ_licenses, arrested, civ_gear, civ_stats, civ_alive, civ_position, playtime FROM players WHERE pid=?";};
     // Independent - 10 entries returned
-    case independent: {format ["SELECT pid, name, cash, bankacc, adminlevel, donorlevel, med_licenses, mediclevel, med_gear, med_stats, playtime FROM players WHERE pid='%1'",_uid];};
+    case independent: {"SELECT pid, name, cash, bankacc, adminlevel, donorlevel, med_licenses, mediclevel, med_gear, med_stats, playtime FROM players WHERE pid=?";};
 };
 
 
 _tickTime = diag_tickTime;
-_queryResult = [_query,2] call HC_fnc_asyncCall;
+_queryResult = [_query,2,false,[_uid]] call HC_fnc_asyncCall;
 
 if (_queryResult isEqualType "") exitWith {
     [] remoteExecCall ["SOCK_fnc_insertPlayerInfo",_ownerID];
@@ -53,7 +53,6 @@ _queryResult set[3,[_tmp] call HC_fnc_numberSafe];
 
 //Parse licenses (Always index 6)
 _new = [(_queryResult select 6)] call HC_fnc_mresToArray;
-if (_new isEqualType "") then {_new = call compile format ["%1", _new];};
 _queryResult set[6,_new];
 
 //Convert tinyint to boolean
@@ -66,7 +65,6 @@ for "_i" from 0 to (count _old)-1 do {
 _queryResult set[6,_old];
 
 _new = [(_queryResult select 8)] call HC_fnc_mresToArray;
-if (_new isEqualType "") then {_new = call compile format ["%1", _new];};
 _queryResult set[8,_new];
 //Parse data for specific side.
 switch (_side) do {
@@ -75,12 +73,10 @@ switch (_side) do {
 
         //Parse Stats
         _new = [(_queryResult select 10)] call HC_fnc_mresToArray;
-        if (_new isEqualType "") then {_new = call compile format ["%1", _new];};
         _queryResult set[10,_new];
 
         //Playtime
         _new = [(_queryResult select 11)] call HC_fnc_mresToArray;
-        if (_new isEqualType "") then {_new = call compile format ["%1", _new];};
         _index = TON_fnc_playtime_values_request find [_uid, _new];
         if !(_index isEqualTo -1) then {
             TON_fnc_playtime_values_request set[_index,-1];
@@ -98,18 +94,15 @@ switch (_side) do {
 
         //Parse Stats
         _new = [(_queryResult select 9)] call HC_fnc_mresToArray;
-        if (_new isEqualType "") then {_new = call compile format ["%1", _new];};
         _queryResult set[9,_new];
 
         //Position
         _queryResult set[10,([_queryResult select 10,1] call HC_fnc_bool)];
         _new = [(_queryResult select 11)] call HC_fnc_mresToArray;
-        if (_new isEqualType "") then {_new = call compile format ["%1", _new];};
         _queryResult set[11,_new];
 
         //Playtime
         _new = [(_queryResult select 12)] call HC_fnc_mresToArray;
-        if (_new isEqualType "") then {_new = call compile format ["%1", _new];};
         _index = TON_fnc_playtime_values_request find [_uid, _new];
         if !(_index isEqualTo -1) then {
             TON_fnc_playtime_values_request set[_index,-1];
@@ -132,12 +125,10 @@ switch (_side) do {
     case independent: {
         //Parse Stats
         _new = [(_queryResult select 9)] call HC_fnc_mresToArray;
-        if (_new isEqualType "") then {_new = call compile format ["%1", _new];};
         _queryResult set[9,_new];
 
         //Playtime
         _new = [(_queryResult select 10)] call HC_fnc_mresToArray;
-        if (_new isEqualType "") then {_new = call compile format ["%1", _new];};
         _index = TON_fnc_playtime_values_request find [_uid, _new];
         if !(_index isEqualTo -1) then {
             TON_fnc_playtime_values_request set[_index,-1];

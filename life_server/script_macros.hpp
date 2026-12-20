@@ -24,7 +24,7 @@
 #define CONST(var1,var2) var1 = compileFinal (if (var2 isEqualType "") then {var2} else {str(var2)})
 #define CONSTVAR(var) var = compileFinal (if (var isEqualType "") then {var} else {str(var)})
 #define FETCH_CONST(var) (call var)
-#define EXTDB "extDB3" callExtension
+#define EXTDB_PROTO (FETCH_CONST(life_sql_id))
 #define EXTDB_SETTING(TYPE,SETTING) TYPE(missionConfigFile >> "CfgServer" >> SETTING)
 #define EXTDB_FAILED(MESSAGE) \
     life_server_extDB_notLoaded = [true,##MESSAGE]; \
@@ -58,3 +58,11 @@
 #define M_CONFIG(TYPE,CFG,CLASS,ENTRY) TYPE(missionConfigFile >> CFG >> CLASS >> ENTRY)
 #define BASE_CONFIG(CFG,CLASS) inheritsFrom(configFile >> CFG >> CLASS)
 #define LIFE_SETTINGS(TYPE,SETTING) TYPE(missionConfigFile >> "Life_Settings" >> SETTING)
+
+// Server RPC caller verification (returns "SERVER" for local/host/HC calls, otherwise caller SteamID)
+#define RPC_CALLER_UID (call { \
+    if (!isRemoteExecuted || {remoteExecutedOwner in [0,2]} || {life_HC_isActive && {remoteExecutedOwner isEqualTo HC_Life}}) exitWith {"SERVER"}; \
+    private _pIdx = allPlayers findIf {owner _x isEqualTo remoteExecutedOwner}; \
+    if !(_pIdx isEqualTo -1) exitWith {getPlayerUID (allPlayers select _pIdx)}; \
+    (getUserInfo remoteExecutedOwner) param [2,""] \
+})

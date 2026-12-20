@@ -14,7 +14,14 @@ This Github is not currently associated with any forums.
   - Vitem shops, vehicle shops, weapon shops, clothing stores etc. 
   - Housing System 
   - Persistent wanted system
-  - Many more. 
+  - Native **[extDB4](https://github.com/Ni1kko/extDB4)** database engine (Intercept + MariaDB prepared statements, zero 10 KB cap, zero `call compile`)
+  - Many more.
+
+# Database Setup (extDB4):
+  1. Import `altislife.sql` into your MariaDB / MySQL server.
+  2. Install `@extDB4` on your server (and Headless Client if `HeadlessSupport = 1`). See the **[extDB4 Wiki](https://github.com/Ni1kko/extDB4/wiki/Installation)**.
+  3. Copy `extdb4-conf.ini.example` to `@extDB4/intercept/extdb4-conf.ini` and update your `[altislife]` credentials (matching `CfgServer::DatabaseName` in `Altis_Life.Altis/description.ext`).
+  4. Launch with `-serverMod=@extDB4;@life_server` (and `-mod=@extDB4;@life_hc` on Headless Clients).
 
 # License: 
 Altis Life RPG by AsYetUntitled is licensed under a [Creative Commons Attribution-NonCommercial-NoDerivs 4.0 International License](http://creativecommons.org/licenses/by-nc-nd/4.0/deed.en_US)

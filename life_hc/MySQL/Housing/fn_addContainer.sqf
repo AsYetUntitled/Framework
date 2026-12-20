@@ -16,16 +16,17 @@ params [
 
 if (isNull _container || _uid isEqualTo "") exitWith {};
 
-_containerPos = getPosATL _container;
+_containerPos = str (getPosATL _container);
 _className = typeOf _container;
-_dir = [vectorDir _container, vectorUp _container];
+_dir = str [vectorDir _container, vectorUp _container];
 
-_query = format ["INSERT INTO containers (pid, pos, classname, inventory, gear, owned, dir) VALUES('%1', '%2', '%3', '""[[],0]""', '""[]""', '1', '%4')",_uid,_containerPos,_className,_dir];
-[_query,1] call HC_fnc_asyncCall;
-
-sleep 0.3;
-
-_query = format ["SELECT id FROM containers WHERE pos='%1' AND pid='%2' AND owned='1'",_containerPos,_uid];
-_queryResult = [_query,2] call HC_fnc_asyncCall;
-
-_container setVariable ["container_id",(_queryResult select 0),true];
+_query = "INSERT INTO containers (pid, pos, classname, inventory, gear, owned, dir) VALUES(?, ?, ?, '""[[],0]""', '""[]""', 1, ?)";
+EXTDB_PROTO dbAsync [_query,[_uid,_containerPos,_className,_dir],{
+    params ["_ok","","_meta","_contObj"];
+    if (_ok && {!isNull _contObj}) then {
+        private _cid = _meta getOrDefault ["insertIdNum",-1];
+        if (_cid isEqualType 0 && {_cid > 0}) then {
+            _contObj setVariable ["container_id",_cid,true];
+        };
+    };
+},_container];

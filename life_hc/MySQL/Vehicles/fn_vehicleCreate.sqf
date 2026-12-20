@@ -31,7 +31,5 @@ _side = switch (_side) do {
 };
 
 _plate = round(random(1000000));
-
-[_uid,_side,_type,_classname,_color,_plate] call HC_fnc_insertVehicle;
-
 _vehicle setVariable ["dbInfo",[_uid,_plate],true];
+[_uid,_side,_type,_classname,_color,_plate,_vehicle] call HC_fnc_insertVehicle;

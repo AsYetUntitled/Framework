@@ -73,25 +73,23 @@ if (_type isEqualTo []) exitWith {}; //Not our information being passed...
 if !(_customBounty isEqualTo -1) then {_type set[1,_customBounty];};
 //Search the wanted list to make sure they are not on it.
 
-_query = format ["SELECT wantedID FROM wanted WHERE wantedID='%1'",_uid];
-_queryResult = [_query,2,true] call HC_fnc_asyncCall;
+_query = "SELECT wantedID FROM wanted WHERE wantedID=?";
+_queryResult = [_query,2,true,[_uid]] call HC_fnc_asyncCall;
 _val = [_type select 1] call HC_fnc_numberSafe;
 _number = _type select 0;
 
 if !(count _queryResult isEqualTo 0) then
 {
-    _crime = format ["SELECT wantedCrimes, wantedBounty FROM wanted WHERE wantedID='%1'",_uid];
-    _crimeresult = [_crime,2] call HC_fnc_asyncCall;
-    _pastcrimess = [_crimeresult select 0] call HC_fnc_mresToArray;
-    if (_pastcrimess isEqualType "") then {_pastcrimess = call compile format ["%1", _pastcrimess];};
-    _pastCrimes = _pastcrimess;
+    _crime = "SELECT wantedCrimes, wantedBounty FROM wanted WHERE wantedID=?";
+    _crimeresult = [_crime,2,false,[_uid]] call HC_fnc_asyncCall;
+    _pastCrimes = [_crimeresult select 0] call HC_fnc_mresToArray;
     _pastCrimes pushBack _number;
     _pastCrimes = [_pastCrimes] call HC_fnc_mresArray;
-    _query = format ["UPDATE wanted SET wantedCrimes = '%1', wantedBounty = wantedBounty + '%2', active = '1' WHERE wantedID='%3'",_pastCrimes,_val,_uid];
-    [_query,1] call HC_fnc_asyncCall;
+    _query = "UPDATE wanted SET wantedCrimes=?, wantedBounty=wantedBounty + ?, active=1 WHERE wantedID=?";
+    [_query,1,false,[_pastCrimes,_val,_uid]] call HC_fnc_asyncCall;
 } else {
     _crime = [_type select 0];
     _crime = [_crime] call HC_fnc_mresArray;
-    _query = format ["INSERT INTO wanted (wantedID, wantedName, wantedCrimes, wantedBounty, active) VALUES('%1', '%2', '%3', '%4', '1')",_uid,_name,_crime,_val];
-    [_query,1] call HC_fnc_asyncCall;
+    _query = "INSERT INTO wanted (wantedID, wantedName, wantedCrimes, wantedBounty, active) VALUES(?, ?, ?, ?, 1)";
+    [_query,1,false,[_uid,_name,_crime,_val]] call HC_fnc_asyncCall;
 };

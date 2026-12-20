@@ -32,30 +32,54 @@ if (EXTDB_SETTING(getNumber,"HeadlessSupport") isEqualTo 1) then {
 };
 
 /*
-    Prepare extDB before starting the initialization process
+    Prepare extDB4 before starting the initialization process
     for the server.
 */
+private _dbName = EXTDB_SETTING(getText,"DatabaseName");
 
 if (isNil {uiNamespace getVariable "life_sql_id"}) then {
-    life_sql_id = round(random(9999));
-    CONSTVAR(life_sql_id);
-    uiNamespace setVariable ["life_sql_id",life_sql_id];
-        try {
-        _result = EXTDB format ["9:ADD_DATABASE:%1",EXTDB_SETTING(getText,"DatabaseName")];
-        if (!(_result isEqualTo "[1]")) then {throw "extDB3: Error with Database Connection"};
-        _result = EXTDB format ["9:ADD_DATABASE_PROTOCOL:%2:SQL:%1:TEXT2",FETCH_CONST(life_sql_id),EXTDB_SETTING(getText,"DatabaseName")];
-        if (!(_result isEqualTo "[1]")) then {throw "extDB3: Error with Database Connection"};
+    try {
+        if (isNil {getDatabaseVersion}) then {
+            throw "extDB4: Extension not loaded. Ensure @extDB4 is loaded on the server with Intercept.";
+        };
+        private _protoId = getDatabaseRandomString 16;
+        if (_protoId isEqualTo "") then {
+            _protoId = format ["altislife_%1", round (random 999999)];
+        };
+        if !(setDatabaseProfile _dbName) then {
+            throw format ["extDB4: Error with Database Connection for profile [%1] (check extdb4-conf.ini)", _dbName];
+        };
+        if !(_dbName setDatabaseProfileProtocol ["SQL", _protoId, "TEXT2"]) then {
+            throw format ["extDB4: Error attaching SQL protocol to profile [%1]", _dbName];
+        };
+        if !(dbPing _dbName) then {
+            throw format ["extDB4: Database health ping failed for profile [%1]", _dbName];
+        };
+
+        life_sql_id = compileFinal (str _protoId);
+        uiNamespace setVariable ["life_sql_id", life_sql_id];
+
+        private _lockCode = getDatabaseRandomString 32;
+        if (_lockCode isEqualTo "") then {
+            _lockCode = format ["lock_%1_%2", round (random 999999), diag_tickTime];
+        };
+        _lockCode setDatabaseLock true;
+        _lockCode = "";
+
+        diag_log format ["extDB4 v%1: Connected to Database [%2]", getDatabaseVersion, _dbName];
     } catch {
         diag_log _exception;
         _extDBNotLoaded = [true, _exception];
     };
-    if (_extDBNotLoaded isEqualType []) exitWith {};
-    EXTDB "9:LOCK";
-    diag_log "extDB3: Connected to Database";
 } else {
     life_sql_id = uiNamespace getVariable "life_sql_id";
-    CONSTVAR(life_sql_id);
-    diag_log "extDB3: Still Connected to Database";
+    if (isNil {getDatabaseVersion} || {!(dbPing _dbName)}) then {
+        private _errMsg = format ["extDB4: Database connection lost for profile [%1]", _dbName];
+        diag_log _errMsg;
+        _extDBNotLoaded = [true, _errMsg];
+    } else {
+        diag_log format ["extDB4 v%1: Still Connected to Database [%2]", getDatabaseVersion, _dbName];
+    };
 };
 
 
@@ -154,8 +178,14 @@ TON_fnc_requestClientID =
 "life_fnc_RequestClientId" addPublicVariableEventHandler TON_fnc_requestClientID;
 
 /* Event handler for logs */
-"money_log" addPublicVariableEventHandler {diag_log (_this select 1)};
-"advanced_log" addPublicVariableEventHandler {diag_log (_this select 1)};
+"money_log" addPublicVariableEventHandler {
+    private _msg = _this select 1;
+    if (_msg isEqualType "" && {count _msg <= 1024}) then {diag_log _msg;};
+};
+"advanced_log" addPublicVariableEventHandler {
+    private _msg = _this select 1;
+    if (_msg isEqualType "" && {count _msg <= 1024}) then {diag_log _msg;};
+};
 
 /* Miscellaneous mission-required stuff */
 life_wanted_list = [];

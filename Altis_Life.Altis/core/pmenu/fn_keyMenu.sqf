@@ -23,8 +23,9 @@ _near_units = [];
 for "_i" from 0 to (count life_vehicles)-1 do {
     _veh = life_vehicles select _i;
     if (!isNull _veh && alive _veh) then {
-        _color = ((M_CONFIG(getArray,"LifeCfgVehicles",(typeOf _veh),"textures") select (_veh getVariable "Life_VEH_color")) select 0);
-        if (isNil "_color") then {_color = ""};
+        private _vehTextures = M_CONFIG(getArray,"LifeCfgVehicles",(typeOf _veh),"textures");
+        private _vehColorIdx = _veh getVariable ["Life_VEH_color",-1];
+        _color = if (_vehColorIdx >= 0 && {_vehColorIdx < count _vehTextures}) then {(_vehTextures select _vehColorIdx) param [0,""]} else {""};
         _text = format ["(%1)",_color];
         if (_text == "()") then {
             _text = "";
@@ -43,7 +44,7 @@ for "_i" from 0 to (count life_vehicles)-1 do {
 {
     if (!isNull _x && alive _x && player distance _x < 20 && !(_x isEqualTo player)) then {
         _plist lbAdd format ["%1 - %2",_x getVariable ["realname",name _x], side _x];
-        _plist lbSetData [(lbSize _plist)-1,str(_x)];
+        _plist lbSetData [(lbSize _plist)-1,netId _x];
     };
 } forEach _near_units;
 

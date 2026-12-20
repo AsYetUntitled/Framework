@@ -17,6 +17,7 @@ _dbInfo = _vehicle getVariable ["dbInfo",[]];
 if (_dbInfo isEqualTo []) exitWith {};
 _uid = _dbInfo select 0;
 _plate = _dbInfo select 1;
+private _vid = _dbInfo param [2,-1];
 switch (_mode) do {
     case 1: {
         _vehItems = getItemCargo _vehicle;
@@ -30,8 +31,13 @@ switch (_mode) do {
 
         _cargo = [_cargo] call HC_fnc_mresArray;
 
-        _query = format ["UPDATE vehicles SET gear='%3' WHERE pid='%1' AND plate='%2'",_uid,_plate,_cargo];
-        _thread = [_query,1] call HC_fnc_asyncCall;
+        if !(_vid isEqualTo -1) then {
+            _query = "UPDATE vehicles SET gear=? WHERE id=? AND pid=?";
+            _thread = [_query,1,false,[_cargo,_vid,_uid]] call HC_fnc_asyncCall;
+        } else {
+            _query = "UPDATE vehicles SET gear=? WHERE pid=? AND plate=?";
+            _thread = [_query,1,false,[_cargo,_uid,_plate]] call HC_fnc_asyncCall;
+        };
     };
 
     case 2: {
@@ -49,7 +55,12 @@ switch (_mode) do {
         _trunk = [_items,_totalweight];
         _trunk = [_trunk] call HC_fnc_mresArray;
 
-        _query = format ["UPDATE vehicles SET inventory='%3' WHERE pid='%1' AND plate='%2'",_uid,_plate,_trunk];
-        _thread = [_query,1] call HC_fnc_asyncCall;
+        if !(_vid isEqualTo -1) then {
+            _query = "UPDATE vehicles SET inventory=? WHERE id=? AND pid=?";
+            _thread = [_query,1,false,[_trunk,_vid,_uid]] call HC_fnc_asyncCall;
+        } else {
+            _query = "UPDATE vehicles SET inventory=? WHERE pid=? AND plate=?";
+            _thread = [_query,1,false,[_trunk,_uid,_plate]] call HC_fnc_asyncCall;
+        };
     };
 };

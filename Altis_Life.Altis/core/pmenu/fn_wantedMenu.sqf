@@ -23,7 +23,7 @@ lbClear _players;
 {
     private _side = switch (side _x) do {case west: {"Cop"}; case civilian : {"Civ"}; default {"Unknown"};};
     _players lbAdd format ["%1 - %2", name _x,_side];
-    _players lbSetdata [(lbSize _players)-1,str(_x)];
+    _players lbSetData [(lbSize _players)-1,netId _x];
 } forEach playableUnits;
 
 private _list2 = CONTROL(2400,2407);

@@ -48,7 +48,7 @@ _playtime_update = [];
         _playtime_update pushBack [_x select 1];
     };
 } forEach TON_fnc_playtime_values_request;
-_playtime_update = (_playtime_update select 0) select 0;
+_playtime_update = if (_playtime_update isEqualTo []) then {[0,0,0]} else {(_playtime_update select 0) select 0};
 switch (_side) do {
     case west: {_playtime_update set[0,_playtime];};
     case civilian: {_playtime_update set[2,_playtime];};
@@ -56,10 +56,20 @@ switch (_side) do {
 };
 _playtime_update = [_playtime_update] call HC_fnc_mresArray;
 
+private _queryParams = [];
 switch (_side) do {
-    case west: {_query = format ["UPDATE players SET name='%1', cash='%2', bankacc='%3', cop_gear='%4', cop_licenses='%5', cop_stats='%6', playtime='%7' WHERE pid='%8'",_name,_cash,_bank,_gear,_licenses,_stats,_playtime_update,_uid];};
-    case civilian: {_query = format ["UPDATE players SET name='%1', cash='%2', bankacc='%3', civ_licenses='%4', civ_gear='%5', arrested='%6', civ_stats='%7', civ_alive='%8', civ_position='%9', playtime='%10' WHERE pid='%11'",_name,_cash,_bank,_licenses,_gear,[_this select 8] call HC_fnc_bool,_stats,[_alive] call HC_fnc_bool,_position,_playtime_update,_uid];};
-    case independent: {_query = format ["UPDATE players SET name='%1', cash='%2', bankacc='%3', med_licenses='%4', med_gear='%5', med_stats='%6', playtime='%7' WHERE pid='%8'",_name,_cash,_bank,_licenses,_gear,_stats,_playtime_update,_uid];};
+    case west: {
+        _query = "UPDATE players SET name=?, cash=?, bankacc=?, cop_gear=?, cop_licenses=?, cop_stats=?, playtime=? WHERE pid=?";
+        _queryParams = [_name,_cash,_bank,_gear,_licenses,_stats,_playtime_update,_uid];
+    };
+    case civilian: {
+        _query = "UPDATE players SET name=?, cash=?, bankacc=?, civ_licenses=?, civ_gear=?, arrested=?, civ_stats=?, civ_alive=?, civ_position=?, playtime=? WHERE pid=?";
+        _queryParams = [_name,_cash,_bank,_licenses,_gear,[_this select 8] call HC_fnc_bool,_stats,[_alive] call HC_fnc_bool,_position,_playtime_update,_uid];
+    };
+    case independent: {
+        _query = "UPDATE players SET name=?, cash=?, bankacc=?, med_licenses=?, med_gear=?, med_stats=?, playtime=? WHERE pid=?";
+        _queryParams = [_name,_cash,_bank,_licenses,_gear,_stats,_playtime_update,_uid];
+    };
 };
 
-_queryResult = [_query,1] call HC_fnc_asyncCall;
+_queryResult = [_query,1,false,_queryParams] call HC_fnc_asyncCall;

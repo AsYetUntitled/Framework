@@ -146,7 +146,7 @@ compileFinal "
     if (_length > 400) exitWith {hint localize ""STR_CELLMSG_LIMITEXCEEDED"";ctrlShow[3015,true];};
     if (lbCurSel 3004 isEqualTo -1) exitWith {hint localize ""STR_CELLMSG_SelectPerson""; ctrlShow[3015,true];};
 
-    _to = call compile format [""%1"",(lbData[3004,(lbCurSel 3004)])];
+    _to = objectFromNetId (lbData [3004,(lbCurSel 3004)]);
     if (isNull _to) exitWith {ctrlShow[3015,true];};
     if (isNil ""_to"") exitWith {ctrlShow[3015,true];};
     if (_msg isEqualTo """") exitWith {hint localize ""STR_CELLMSG_EnterMSG"";ctrlShow[3015,true];};
@@ -193,14 +193,14 @@ compileFinal "
 //Admin To One Person
 TON_fnc_cell_adminmsg =
 compileFinal "
-    if (isServer) exitWith {};
+    if (isDedicated) exitWith {};
     if ((call life_adminlevel) < 1) exitWith {hint localize ""STR_CELLMSG_NoAdmin"";};
     private [""_msg"",""_to""];
     ctrlShow[3020,false];
     _msg = ctrlText 3003;
-    _to = call compile format [""%1"",(lbData[3004,(lbCurSel 3004)])];
+    if (lbCurSel 3004 isEqualTo -1) exitWith {hint localize ""STR_CELLMSG_SelectPerson""; ctrlShow[3020,true];};
+    _to = objectFromNetId (lbData [3004,(lbCurSel 3004)]);
     if (isNull _to) exitWith {ctrlShow[3020,true];};
-    if (isNil ""_to"") exitWith {ctrlShow[3020,true];};
     if (_msg isEqualTo """") exitWith {hint localize ""STR_CELLMSG_EnterMSG"";ctrlShow[3020,true];};
 
     [_msg,name player,3] remoteExecCall [""TON_fnc_clientMessage"",_to];
@@ -211,7 +211,7 @@ compileFinal "
 
 TON_fnc_cell_adminmsgall =
 compileFinal "
-    if (isServer) exitWith {};
+    if (isDedicated) exitWith {};
     if ((call life_adminlevel) < 1) exitWith {hint localize ""STR_CELLMSG_NoAdmin"";};
     private [""_msg"",""_from""];
     ctrlShow[3021,false];
@@ -240,12 +240,14 @@ publicVariable "TON_fnc_cell_emsrequest";
 */
 TON_fnc_clientMessage =
 compileFinal "
-    if (isServer) exitWith {};
+    if (!hasInterface) exitWith {};
     private [""_msg"",""_from"", ""_type""];
-    _msg = _this select 0;
-    _from = _this select 1;
-    _type = _this select 2;
+    _msg = _this param [0,"""",[""""]];
+    _from = _this param [1,"""",[""""]];
+    _type = _this param [2,-1,[0]];
     if (_from isEqualTo """") exitWith {};
+    _msg = (_msg splitString ""<>"" ) joinString """";
+    _from = (_from splitString ""<>"" ) joinString """";
     switch (_type) do {
         case 0 : {
             private [""_message""];

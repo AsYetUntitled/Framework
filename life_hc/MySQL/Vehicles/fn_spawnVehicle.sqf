@@ -33,10 +33,10 @@ if (_vid in serv_sv_use) exitWith {};
 serv_sv_use pushBack _vid;
 private _servIndex = serv_sv_use find _vid;
 
-private _query = format ["SELECT id, side, classname, type, pid, alive, active, plate, color, inventory, gear, fuel, damage, blacklist FROM vehicles WHERE id='%1' AND pid='%2'",_vid,_pid];
+private _query = "SELECT id, side, classname, type, pid, alive, active, plate, color, inventory, gear, fuel, damage, blacklist FROM vehicles WHERE id=? AND pid=?";
 
 private _tickTime = diag_tickTime;
-private _queryResult = [_query,2] call HC_fnc_asyncCall;
+private _queryResult = [_query,2,false,[_vid,_pid]] call HC_fnc_asyncCall;
 
 if (EXTDB_SETTING(getNumber,"DebugMode") isEqualTo 1) then {
     diag_log "------------- Client Query Request -------------";
@@ -46,7 +46,7 @@ if (EXTDB_SETTING(getNumber,"DebugMode") isEqualTo 1) then {
     diag_log "------------------------------------------------";
 };
 
-if (_queryResult isEqualType "") exitWith {};
+if (_queryResult isEqualType "") exitWith {serv_sv_use deleteAt (serv_sv_use find _vid);};
 
 _vInfo = _queryResult;
 if (isNil "_vInfo") exitWith {serv_sv_use deleteAt _servIndex;};
@@ -76,23 +76,29 @@ if (count _nearVehicles > 0) exitWith {
     [1,"STR_Garage_SpawnPointError",true] remoteExecCall ["life_fnc_broadcast",_unit];
 };
 
-_query = format ["UPDATE vehicles SET active='1', damage='""[]""' WHERE pid='%1' AND id='%2'",_pid,_vid];
+_query = "UPDATE vehicles SET active=1, damage='""[]""' WHERE pid=? AND id=?";
 
 private _trunk = [(_vInfo select 9)] call HC_fnc_mresToArray;
 private _gear = [(_vInfo select 10)] call HC_fnc_mresToArray;
-private _damage = [call compile (_vInfo select 12)] call HC_fnc_mresToArray;
+private _damage = [(_vInfo select 12)] call HC_fnc_mresToArray;
 private _wasIllegal = _vInfo select 13;
 _wasIllegal = if (_wasIllegal isEqualTo 1) then { true } else { false };
 
-[_query,1] call HC_fnc_asyncCall;
+[_query,1,false,[_pid,_vid]] call HC_fnc_asyncCall;
 
 private "_vehicle";
 if (_sp isEqualType "") then {
     _vehicle = createVehicle[(_vInfo select 2),[0,0,999],[],0,"NONE"];
     waitUntil {!isNil "_vehicle" && {!isNull _vehicle}};
     _vehicle allowDamage false;
-    _hs = nearestObjects[getMarkerPos _sp,["Land_Hospital_side2_F"],50] select 0;
-    _vehicle setPosATL (_hs modelToWorld [-0.4,-4,12.65]);
+    private _hsArr = nearestObjects [getMarkerPos _sp,["Land_Hospital_side2_F"],50];
+    if !(_hsArr isEqualTo []) then {
+        _vehicle setPosATL ((_hsArr select 0) modelToWorld [-0.4,-4,12.65]);
+    } else {
+        private _mPos = getMarkerPos _sp;
+        _vehicle setPosATL [_mPos select 0,_mPos select 1,(_mPos select 2) + 0.5];
+        _vehicle setDir (markerDir _sp);
+    };
     sleep 0.6;
 } else {
     _vehicle = createVehicle [(_vInfo select 2),_sp,[],0,"NONE"];
@@ -111,7 +117,7 @@ _vehicle lock 2;
 //Reskin the vehicle
 [_vehicle,_vInfo select 8] remoteExecCall ["life_fnc_colorVehicle",_unit];
 _vehicle setVariable ["vehicle_info_owners",[[_pid,_name]],true];
-_vehicle setVariable ["dbInfo",[(_vInfo select 4),(_vInfo select 7)],true];
+_vehicle setVariable ["dbInfo",[(_vInfo select 4),(_vInfo select 7),(_vInfo select 0)],true];
 _vehicle disableTIEquipment true; //No Thermals.. They're cheap but addictive.
 [_vehicle] call life_fnc_clearVehicleAmmo;
 
@@ -140,8 +146,8 @@ if (LIFE_SETTINGS(getNumber,"save_vehicle_virtualItems") isEqualTo 1) then {
         _location = text _location;
         [1,"STR_NOTF_BlackListedVehicle",true,[_location,_name]] remoteExecCall ["life_fnc_broadcast",west];
 
-        _query = format ["UPDATE vehicles SET blacklist='0' WHERE id='%1' AND pid='%2'",_vid,_pid];
-        [_query,1] call HC_fnc_asyncCall; 
+        _query = "UPDATE vehicles SET blacklist=0 WHERE id=? AND pid=?";
+        [_query,1,false,[_vid,_pid]] call HC_fnc_asyncCall; 
     };   
 } else {
     _vehicle setVariable ["Trunk",[[],0],true];

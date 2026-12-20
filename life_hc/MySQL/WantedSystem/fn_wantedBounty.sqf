@@ -17,8 +17,8 @@ _cop = [_this,2,objNull,[objNull]] call BIS_fnc_param;
 _half = [_this,3,false,[false]] call BIS_fnc_param;
 if (isNull _civ || isNull _cop) exitWith {};
 
-_query = format ["SELECT wantedID, wantedName, wantedCrimes, wantedBounty FROM wanted WHERE active='1' AND wantedID='%1'",_uid];
-_queryResult = [_query,2] call HC_fnc_asyncCall;
+_query = "SELECT wantedID, wantedName, wantedCrimes, wantedBounty FROM wanted WHERE active=1 AND wantedID=?";
+_queryResult = [_query,2,false,[_uid]] call HC_fnc_asyncCall;
 
 if !(count _queryResult isEqualTo 0) then
 {

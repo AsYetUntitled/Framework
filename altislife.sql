@@ -142,7 +142,7 @@ CREATE TABLE IF NOT EXISTS `vehicles` (
 
 --
 -- Table structure for table `houses`
--- Needed for extDB latest update on git
+-- Required for extDB4
 --
 
 CREATE TABLE IF NOT EXISTS `houses` (
@@ -164,7 +164,7 @@ CREATE TABLE IF NOT EXISTS `houses` (
 
 --
 -- Table structure for table `gangs`
--- Needed for extDB latest update on git
+-- Required for extDB4
 --
 
 CREATE TABLE IF NOT EXISTS `gangs` (
@@ -189,7 +189,7 @@ CREATE TABLE IF NOT EXISTS `gangs` (
 
 --
 -- Table structure for table `containers`
--- Needed for extDB latest update on git
+-- Required for extDB4
 --
 
 CREATE TABLE IF NOT EXISTS `containers` (
@@ -215,7 +215,7 @@ CREATE TABLE IF NOT EXISTS `containers` (
 
 --
 -- Table structure for table `wanted`
--- Needed for extDB latest update on git
+-- Required for extDB4
 --
 
 CREATE TABLE IF NOT EXISTS `wanted` (

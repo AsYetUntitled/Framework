@@ -47,21 +47,16 @@ for "_i" from 0 to count(_resourceCfg)-1 do {
     if (_zone != "") exitWith {_isMineral = false;};
 };
 
+private _resources = [];
 _resourceCfg = missionConfigFile >> "CfgGather" >> "Minerals";
 for "_i" from 0 to count(_resourceCfg)-1 do {
-    private ["_curConfig","_resourceZones","_resources","_mined"];
+    private ["_curConfig","_resourceZones","_minedList"];
 
     if (!_isMineral) exitWith {};
     _curConfig = (_resourceCfg select _i);
-    _resources = getArray(_curConfig >> "mined");
+    _minedList = getArray(_curConfig >> "mined");
     _resourceZones = getArray(_curConfig >> "zones");
     _zoneSize = getNumber(_curConfig >> "zoneSize");
-
-    if (!(_resources select 0 isEqualType [])) then {
-        _mined = _resources select 0;
-    } else {
-        _mined = (_resources select 0) select 0;
-    };
 
     {
         if ((player distance (getMarkerPos _x)) < _zoneSize) exitWith {
@@ -69,7 +64,14 @@ for "_i" from 0 to count(_resourceCfg)-1 do {
         };
     } forEach _resourceZones;
 
-    if (_zone != "") exitWith {_resource = _mined};
+    if (_zone != "") exitWith {
+        _resources = _minedList;
+        if (!((_resources select 0) isEqualType [])) then {
+            _resource = _resources select 0;
+        } else {
+            _resource = (_resources select 0) select 0;
+        };
+    };
 };
 
 if (_zone isEqualTo "") exitWith {
@@ -95,6 +97,21 @@ for "_i" from 0 to 1 step 0 do {
 
     titleText[localize "STR_NOTF_DeviceMining","PLAIN"];
     _time = time + 27;
+
+    if (_isMineral && {count _resources > 0}) then {
+        if (count _resources isEqualTo 1) then {
+            _resource = if ((_resources select 0) isEqualType []) then {(_resources select 0) select 0} else {_resources select 0};
+        } else {
+            private _percent = floor (random 100) + 1;
+            {
+                if (_x isEqualType [] && {count _x >= 3}) then {
+                    if (_percent >= (_x select 1) && {_percent <= (_x select 2)}) exitWith {
+                        _resource = _x select 0;
+                    };
+                };
+            } forEach _resources;
+        };
+    };
 
     //Wait for 27 seconds with a 'delta-time' wait.
     waitUntil {

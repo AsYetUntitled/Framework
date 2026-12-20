@@ -9,7 +9,8 @@
 */
 private ["_house","_uid","_action","_houseCfg"];
 
-if (dialog) then {closeDialog 0};
+if (dialog) then {closeDialog 0;};
+if (life_action_inUse) exitWith {};
 
 _house = param [0,objNull,[objNull]];
 _uid = getPlayerUID player;
@@ -17,11 +18,14 @@ _uid = getPlayerUID player;
 if (isNull _house) exitWith {};
 if (!(_house isKindOf "House_F")) exitWith {};
 if (isNil {_house getVariable "house_owner"}) exitWith {hint localize "STR_House_noOwner";};
+if !(((_house getVariable ["house_owner",[""]]) select 0) isEqualTo _uid) exitWith {};
+if (_house getVariable ["house_sold",false]) exitWith {};
 closeDialog 0;
 
 _houseCfg = [(typeOf _house)] call life_fnc_houseConfig;
 if (count _houseCfg isEqualTo 0) exitWith {};
 
+life_action_inUse = true;
 _action = [
     format [localize "STR_House_SellHouseMSG",
     (round((_houseCfg select 0)/2)) call life_fnc_numberText,
@@ -29,7 +33,11 @@ _action = [
 ] call BIS_fnc_guiMessage;
 
 if (_action) then {
+    if (_house getVariable ["house_sold",false] || {isNil {_house getVariable "house_owner"}} || {!(((_house getVariable ["house_owner",[""]]) select 0) isEqualTo _uid)}) exitWith {
+        life_action_inUse = false;
+    };
     _house setVariable ["house_sold",true,true];
+    _house setVariable ["house_owner",nil,true];
 
     if (life_HC_isActive) then {
         [_house] remoteExecCall ["HC_fnc_sellHouse",HC_Life];
@@ -81,3 +89,4 @@ if (_action) then {
     };
     _house setVariable ["containers",nil,true];
 };
+life_action_inUse = false;

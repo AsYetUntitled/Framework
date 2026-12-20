@@ -42,12 +42,12 @@ for "_i" from 0 to 1 step 0 do {
 
             if (isNull _veh) then {
                 if (count _dbInfo > 0) then {
-                    _uid = _dbInfo select 0;
-                    _plate = _dbInfo select 1;
-
-                    _query = format ["UPDATE vehicles SET active='0', fuel='%3' WHERE pid='%1' AND plate='%2'",_uid,_plate,_fuel];
-
-                    [_query,1] call DB_fnc_asyncCall;
+                    _dbInfo params ["_uid","_plate",["_vid",-1]];
+                    if !(_vid isEqualTo -1) then {
+                        ["UPDATE vehicles SET active=0, fuel=? WHERE id=? AND pid=?",1,false,[_fuel,_vid,_uid]] call DB_fnc_asyncCall;
+                    } else {
+                        ["UPDATE vehicles SET active=0, fuel=? WHERE pid=? AND plate=?",1,false,[_fuel,_uid,_plate]] call DB_fnc_asyncCall;
+                    };
                 };
             };
         };

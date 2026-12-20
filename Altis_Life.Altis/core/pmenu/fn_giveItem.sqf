@@ -24,13 +24,12 @@ call {
     };
 
 
-    private _unit = lbData [2023, lbCurSel 2023];
-    _unit = call compile format ["%1",_unit];
+    private _unit = objectFromNetId (lbData [2023, lbCurSel 2023]);
 
-    if (isNil "_unit") exitWith {
+    if (isNull _unit || {_unit isEqualTo player}) exitWith {};
+    if (player distance _unit > 10) exitWith {
         hint localize "STR_NOTF_notWithinRange";
     };
-    if (isNull _unit || {_unit isEqualTo player}) exitWith {};
 
     private _item = lbData [2005, lbCurSel 2005];
 

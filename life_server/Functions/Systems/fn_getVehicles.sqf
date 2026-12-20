@@ -19,6 +19,11 @@ if (_pid isEqualTo "" || _side isEqualTo sideUnknown || _type isEqualTo "" || is
     };
 };
 
+private _callerUID = RPC_CALLER_UID;
+if (!(_callerUID isEqualTo "SERVER") && {!(_callerUID isEqualTo _pid) || {!(owner _unit isEqualTo remoteExecutedOwner)}}) exitWith {
+    diag_log format ["[SECURITY] Rejected TON_fnc_getVehicles UID/owner spoof: caller=%1 target=%2",_callerUID,_pid];
+};
+
 _unit = owner _unit;
 _side = switch (_side) do {
     case west:{"cop"};
@@ -28,14 +33,14 @@ _side = switch (_side) do {
 };
 
 if (_side == "Error") exitWith {
-    [[]] remoteExec ["life_fnc_impoundMenu",(owner _unit)];
+    [[]] remoteExec ["life_fnc_impoundMenu",_unit];
 };
 
-_query = format ["SELECT id, side, classname, type, pid, alive, active, plate, color FROM vehicles WHERE pid='%1' AND alive='1' AND active='0' AND side='%2' AND type='%3'",_pid,_side,_type];
+_query = "SELECT id, side, classname, type, pid, alive, active, plate, color FROM vehicles WHERE pid=? AND alive=1 AND active=0 AND side=? AND type=?";
 
 
 _tickTime = diag_tickTime;
-_queryResult = [_query,2,true] call DB_fnc_asyncCall;
+_queryResult = [_query,2,true,[_pid,_side,_type]] call DB_fnc_asyncCall;
 
 if (EXTDB_SETTING(getNumber,"DebugMode") isEqualTo 1) then {
     diag_log "------------- Client Query Request -------------";
@@ -46,7 +51,7 @@ if (EXTDB_SETTING(getNumber,"DebugMode") isEqualTo 1) then {
 };
 
 if (_queryResult isEqualType "") exitWith {
-    [[]] remoteExec ["life_fnc_impoundMenu",(owner _unit)];
+    [[]] remoteExec ["life_fnc_impoundMenu",_unit];
 };
 
 [_queryResult] remoteExec ["life_fnc_impoundMenu",_unit];

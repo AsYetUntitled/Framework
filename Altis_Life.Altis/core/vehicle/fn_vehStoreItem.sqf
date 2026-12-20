@@ -10,7 +10,10 @@
 */
 private ["_ctrl","_num","_totalWeight","_itemWeight","_veh_data","_inv","_index","_val"];
 disableSerialization;
-if ((life_trunk_vehicle getVariable ["trunk_in_use_by",player]) != player) exitWith { closeDialog 0; hint localize "STR_MISC_VehInvUse"; };
+if (isNull life_trunk_vehicle || {!alive life_trunk_vehicle} || {!alive player} || {player distance life_trunk_vehicle > 10}) exitWith {closeDialog 0;};
+if !((life_trunk_vehicle getVariable ["trunk_in_use_by",objNull]) isEqualTo player) exitWith {closeDialog 0; hint localize "STR_MISC_VehInvUse";};
+if (life_action_inUse) exitWith {closeDialog 0;};
+if ((lbCurSel 3503) isEqualTo -1) exitWith {hint localize "STR_Global_NoSelection";};
 
 _ctrl = ctrlSelData(3503);
 _num = ctrlText 3506;

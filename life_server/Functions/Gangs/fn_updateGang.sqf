@@ -17,18 +17,37 @@ if (isNull _group) exitWith {}; //FAIL
 _groupID = _group getVariable ["gang_id",-1];
 if (_groupID isEqualTo -1) exitWith {};
 
+private _callerUID = RPC_CALLER_UID;
+private _gangOwner = _group getVariable ["gang_owner",""];
+private _gangMembers = _group getVariable ["gang_members",[]];
+private _isMember = (_callerUID isEqualTo "SERVER") || {_callerUID isEqualTo _gangOwner} || {_callerUID in _gangMembers};
+
+private _queryParams = [];
 switch (_mode) do {
     case 0: {
+        if (!(_callerUID isEqualTo "SERVER") && {!(_callerUID isEqualTo _gangOwner)}) exitWith {
+            diag_log format ["[SECURITY] Rejected TON_fnc_updateGang(0) caller=%1 owner=%2",_callerUID,_gangOwner];
+        };
         _bank = [(_group getVariable ["gang_bank",0])] call DB_fnc_numberSafe;
         _maxMembers = _group getVariable ["gang_maxMembers",8];
         _members = [(_group getVariable "gang_members")] call DB_fnc_mresArray;
         _owner = _group getVariable ["gang_owner",""];
         if (_owner isEqualTo "") exitWith {};
 
-        _query = format ["UPDATE gangs SET bank='%1', maxmembers='%2', owner='%3' WHERE id='%4'",_bank,_maxMembers,_owner,_groupID];
+        _query = "UPDATE gangs SET bank=?, maxmembers=?, owner=? WHERE id=?";
+        _queryParams = [_bank,_maxMembers,_owner,_groupID];
     };
 
     case 1: {
+        if (!_isMember) exitWith {
+            diag_log format ["[SECURITY] Rejected TON_fnc_updateGang(1) non-member caller=%1",_callerUID];
+        };
+        if (count _this <= 2) exitWith {
+            private _funds = (_group getVariable ["gang_bank",0]) max 0;
+            _query = "UPDATE gangs SET bank=? WHERE id=?";
+            _queryParams = [([_funds] call DB_fnc_numberSafe),_groupID];
+        };
+
         params [
             "",
             "",
@@ -38,12 +57,16 @@ switch (_mode) do {
             ["_cash",0,[0]]
         ];
 
+        if (_value <= 0 || {_value > 999999} || {isNull _unit}) exitWith {};
+        if (!(_callerUID isEqualTo "SERVER") && {!(owner _unit isEqualTo remoteExecutedOwner)}) exitWith {
+            diag_log format ["[SECURITY] Rejected TON_fnc_updateGang(1) unit spoof caller=%1",_callerUID];
+        };
+
         private _funds = _group getVariable ["gang_bank",0];
         if (_deposit) then {
             _funds = _funds + _value;
             _group setVariable ["gang_bank",_funds,true];
             [1,"STR_ATM_DepositSuccessG",true,[_value]] remoteExecCall ["life_fnc_broadcast",remoteExecutedOwner];
-            _cash = _cash - _value;
         } else {
             if (_value > _funds) exitWith {
                 [1,"STR_ATM_NotEnoughFundsG",true] remoteExecCall ["life_fnc_broadcast",remoteExecutedOwner];
@@ -61,35 +84,47 @@ switch (_mode) do {
                 diag_log (format [localize "STR_DL_ML_withdrewGang",name _unit,(getPlayerUID _unit),_value,[_funds] call life_fnc_numberText,[0] call life_fnc_numberText,[_cash] call life_fnc_numberText]);
             };
         };
-        _query = format ["UPDATE gangs SET bank='%1' WHERE id='%2'",([_funds] call DB_fnc_numberSafe),_groupID];
-        [getPlayerUID _unit,side _unit,_cash,0] call DB_fnc_updatePartial;
+        _query = "UPDATE gangs SET bank=? WHERE id=?";
+        _queryParams = [([_funds] call DB_fnc_numberSafe),_groupID];
+        [getPlayerUID _unit,side _unit,(_cash max 0),0] call DB_fnc_updatePartial;
     };
 
     case 2: {
-        _query = format ["UPDATE gangs SET maxmembers='%1' WHERE id='%2'",(_group getVariable ["gang_maxMembers",8]),_groupID];
+        if (!(_callerUID isEqualTo "SERVER") && {!(_callerUID isEqualTo _gangOwner)}) exitWith {
+            diag_log format ["[SECURITY] Rejected TON_fnc_updateGang(2) caller=%1 owner=%2",_callerUID,_gangOwner];
+        };
+        _query = "UPDATE gangs SET maxmembers=? WHERE id=?";
+        _queryParams = [(_group getVariable ["gang_maxMembers",8]),_groupID];
     };
 
     case 3: {
+        if (!_isMember) exitWith {
+            diag_log format ["[SECURITY] Rejected TON_fnc_updateGang(3) caller=%1",_callerUID];
+        };
         _owner = _group getVariable ["gang_owner",""];
         if (_owner isEqualTo "") exitWith {};
-        _query = format ["UPDATE gangs SET owner='%1' WHERE id='%2'",_owner,_groupID];
+        _query = "UPDATE gangs SET owner=? WHERE id=?";
+        _queryParams = [_owner,_groupID];
     };
 
     case 4: {
-        _members = _group getVariable "gang_members";
-        if (count _members > (_group getVariable ["gang_maxMembers",8])) then {
+        _members = _group getVariable ["gang_members",[]];
+        if !(_members isEqualType []) exitWith {};
+        _maxMembers = _group getVariable ["gang_maxMembers",8];
+        if (count _members > _maxMembers) then {
             _membersFinal = [];
-            for "_i" from 0 to _maxMembers -1 do {
+            for "_i" from 0 to (_maxMembers - 1) do {
                 _membersFinal pushBack (_members select _i);
             };
         } else {
-            _membersFinal = _group getVariable "gang_members";
+            _membersFinal = _members;
         };
         _membersFinal = [_membersFinal] call DB_fnc_mresArray;
-        _query = format ["UPDATE gangs SET members='%1' WHERE id='%2'",_membersFinal,_groupID];
+        _query = "UPDATE gangs SET members=? WHERE id=?";
+        _queryParams = [_membersFinal,_groupID];
     };
 };
 
 if (!isNil "_query") then {
-    [_query,1] call DB_fnc_asyncCall;
+    [_query,1,false,_queryParams] call DB_fnc_asyncCall;
 };

@@ -8,11 +8,10 @@
 */
 if (FETCH_CONST(life_adminlevel) < 3) exitWith {closeDialog 0;};
 
-private _unit = lbData[2902,lbCurSel (2902)];
-_unit = call compile format ["%1", _unit];
-if (isNil "_unit") exitWith {};
+if ((lbCurSel 2902) isEqualTo -1) exitWith {};
+private _unit = objectFromNetId (lbData [2902,lbCurSel 2902]);
 if (isNull _unit) exitWith {};
-if (_unit == player) exitWith {hint localize "STR_ANOTF_Error";};
+if (_unit isEqualTo player) exitWith {hint localize "STR_ANOTF_Error";};
 
 closeDialog 0;
 

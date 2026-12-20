@@ -6,8 +6,11 @@
     Description:
     Tells the player that the gang is created and throws him into it.
 */
-private "_group";
+params [
+    ["_group",grpNull,[grpNull]]
+];
 life_action_gangInUse = nil;
+if (isNull _group) exitWith {};
 
 if (BANK < (LIFE_SETTINGS(getNumber,"gang_price"))) exitWith {
     hint format [localize "STR_GNOTF_NotEnoughMoney",[((LIFE_SETTINGS(getNumber,"gang_price"))-BANK)] call life_fnc_numberText];

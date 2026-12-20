@@ -36,26 +36,19 @@ lbClear _members;
 {
     if ((getPlayerUID _x) == _ownerID) then {
         _members lbAdd format ["%1 " +(localize "STR_GNOTF_GangLeader"),(_x getVariable ["realname",name _x])];
-        _members lbSetData [(lbSize _members)-1,str(_x)];
+        _members lbSetData [(lbSize _members)-1,netId _x];
     } else {
         _members lbAdd format ["%1",(_x getVariable ["realname",name _x])];
-        _members lbSetData [(lbSize _members)-1,str(_x)];
+        _members lbSetData [(lbSize _members)-1,netId _x];
     };
 } forEach (units group player);
 
 _grpMembers = units group player;
-_allUnits = playableUnits;
-
-//Clear out the list..
-{
-    if (_x in _grpMembers || !(side _x isEqualTo civilian) && isNil {(group _x) getVariable "gang_id"}) then {
-        _allUnits deleteAt _forEachIndex;
-    };
-} forEach _allUnits;
+_allUnits = playableUnits select {!(_x in _grpMembers) && {side _x isEqualTo civilian} && {isNil {(group _x) getVariable "gang_id"}}};
 
 _ctrl = CONTROL(2620,2632);
 lbClear _ctrl; //Purge the list
 {
     _ctrl lbAdd format ["%1",_x getVariable ["realname",name _x]];
-    _ctrl lbSetData [(lbSize _ctrl)-1,str(_x)];
+    _ctrl lbSetData [(lbSize _ctrl)-1,netId _x];
 } forEach _allUnits;

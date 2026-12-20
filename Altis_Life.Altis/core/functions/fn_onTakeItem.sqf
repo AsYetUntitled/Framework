@@ -6,17 +6,17 @@
     Description:
     Blocks the unit from taking something they should not have.
 */
-private ["_unit","_item","_restrictedClothing","_restrictedWeapons"];
-_unit = [_this,0,objNull,[objNull]] call BIS_fnc_param;
-_container = [_this,1,objNull,[objNull]] call BIS_fnc_param;
-_item = [_this,2,"",[""]] call BIS_fnc_param;
+params [
+    ["_unit",objNull,[objNull]],
+    ["_container",objNull,[objNull]],
+    ["_item","",[""]]
+];
 
-if (isNull _unit || _item isEqualTo "") exitWith {}; //Bad thingies?
-_restrictedClothing = LIFE_SETTINGS(getArray,"restricted_uniforms");
-_restrictedWeapons = LIFE_SETTINGS(getArray,"restricted_weapons");
+if (isNull _unit || {_item isEqualTo ""}) exitWith {};
+private _restrictedClothing = LIFE_SETTINGS(getArray,"restricted_uniforms");
+private _restrictedWeapons = LIFE_SETTINGS(getArray,"restricted_weapons");
 
-switch (playerSide) do
-{
+switch (playerSide) do {
     case west: {
         if (_item in ["U_Rangemaster"]) then {
             [] call life_fnc_playerSkins;
@@ -41,12 +41,11 @@ switch (playerSide) do
         if (_item in ["U_Rangemaster"]) then {
             [] call life_fnc_playerSkins;
         };
-        // -- Restrict Weapons
         if (LIFE_SETTINGS(getNumber,"restrict_medic_weapons") isEqualTo 1) then {
-            // -- Check if the type is a weapon
-            if (isClass (configFile >> "CfgWeapons" >> _item)) then { 
-                // -- Remove all weapons from player (_unit)
-                removeAllWeapons _unit;
+            // Only restrict actual firearms (1=Primary, 2=Handgun, 4=Launcher), not FirstAidKit/Medikit/items in CfgWeapons
+            if (isClass (configFile >> "CfgWeapons" >> _item) && {getNumber (configFile >> "CfgWeapons" >> _item >> "type") in [1,2,4]}) then {
+                [_item,false,false,false,false] call life_fnc_handleItem;
+                _unit removeWeapon _item;
             };
         };
     };

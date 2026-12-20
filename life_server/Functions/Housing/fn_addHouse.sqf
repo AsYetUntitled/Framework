@@ -13,18 +13,24 @@ params [
 ];
 if (isNull _house || _uid isEqualTo "") exitWith {};
 
-_housePos = getPosATL _house;
-
-_query = format ["INSERT INTO houses (pid, pos, owned) VALUES('%1', '%2', '1')",_uid,_housePos];
-if (EXTDB_SETTING(getNumber,"DebugMode") isEqualTo 1) then {
-    diag_log format ["Query: %1",_query];
+private _callerUID = RPC_CALLER_UID;
+if (!(_callerUID isEqualTo "SERVER") && {!(_callerUID isEqualTo _uid)}) exitWith {
+    diag_log format ["[SECURITY] Rejected TON_fnc_addHouse UID spoof: caller=%1 target=%2",_callerUID,_uid];
 };
 
-[_query,1] call DB_fnc_asyncCall;
+_housePos = str (getPosATL _house);
 
-uiSleep 0.3;
+_query = "INSERT INTO houses (pid, pos, owned) VALUES(?, ?, 1)";
+if (EXTDB_SETTING(getNumber,"DebugMode") isEqualTo 1) then {
+    diag_log format ["Query: %1 | Params: %2",_query,[_uid,_housePos]];
+};
 
-_query = format ["SELECT id FROM houses WHERE pos='%1' AND pid='%2' AND owned='1'",_housePos,_uid];
-_queryResult = [_query,2] call DB_fnc_asyncCall;
-//systemChat format ["House ID assigned: %1",_queryResult select 0];
-_house setVariable ["house_id",(_queryResult select 0),true];
+EXTDB_PROTO dbAsync [_query,[_uid,_housePos],{
+    params ["_ok","","_meta","_houseObj"];
+    if (_ok && {!isNull _houseObj}) then {
+        private _hid = _meta getOrDefault ["insertIdNum",-1];
+        if (_hid isEqualType 0 && {_hid > 0}) then {
+            _houseObj setVariable ["house_id",_hid,true];
+        };
+    };
+},_house];
